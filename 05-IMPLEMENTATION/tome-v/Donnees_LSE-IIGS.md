@@ -122,6 +122,7 @@ Les chaînes sont comparées caractère par caractère, de gauche à droite, sur
 - Impact historique : reproduit la table de LSE15 §6-2.3 (tests, §8) et le nombre de chiffres attesté ; divergences consignées ci-dessus.
 - Références normatives : LSE15 §6-2.3, §4-4.2 ; INRDP75 PG4 ; IMP-0183, IMP-0201.
 - Statut : retenu (Éric, 2026-10-24, points F3 et G4).
+- Complément du 2026-11-26 (IMP-0286, inventaire de portabilité R-04, choix d'Éric) : F et E sont écrits à partir de la valeur décimale exacte du réel, sans calcul flottant. Un réel vaut m × 2^k ; sa valeur exacte est S × 10^−f (S = m × 2^k, f = 0 si k ≥ 0 ; S = m × 5^−k, f = −k sinon), calculée en base 10 000 (au plus 112 chiffres), puis arrondie à d décimales (F) ou à d + 1 chiffres significatifs (E), la moitié s'éloignant de zéro. Le calcul en double ou en format étendu écrivait faux au-delà de 2^53 au format F, chaque cible à sa façon (confrontation de l'Apple IIGS et de l'hôte du 2026-11-26 : écarts au-delà de 2^55) ; l'écriture est désormais exacte et la même sur les deux cibles. Aucune source n'atteste l'écriture d'un nombre de plus de dix chiffres au format F. U, `CCA` et la décompilation, identiques sur les deux cibles, sont inchangés.
 
 Limite : la partie entière d'un nombre de plus de quinze chiffres, écrit sous F, est calculée en `double` ; ses chiffres au-delà du quinzième peuvent différer de la valeur exacte du `float`.
 

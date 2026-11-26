@@ -90,3 +90,23 @@ Sorties : `AVANT2.OUT.txt`, `APRES2.OUT.txt`.
 | GARER 80 Ko ; CHARGER | 1 467 ; 1 617 / 817 ; 833 | 1 567 ; 1 567 / 850 ; 833 |
 
 Les écarts des boucles se reproduisent : (a) −6 à −9 %, (b) +3 %, (d) +1 à +2 %, (e) +4 à +6 %. Les opérations de fichier varient d'un passage à l'autre dans les deux sens (dispersion). Le code exécuté par ces boucles est le même avant et après (variantes par adresse depuis IMP-0244), seuls l'emplacement des fonctions et les noms ont changé.
+
+### Troisième passage de `PERF`, sans TransWarp (2026-11-26)
+
+Sorties : `AVANT3.OUT.txt`, `APRES3.OUT.txt` (Apple IIGS à sa vitesse propre, carte TransWarp GS désactivée).
+
+| Mesure | Avant (2b) | Après (2c) |
+|---|---|---|
+| `pile_empiler_nombre` d'une constante | 1,333 | 0,533 (−60 %) |
+| `contexte_affecter_nombre` d'une constante | 1,200 | 0,367 (−69 %) |
+| (a) ; (b) ; (d) ; (e) ; (e) F4, par tour | 9,250 ; 18,000 ; 24,417 ; 26,833 ; 27,000 | 9,250 ; 18,000 ; 24,417 ; 26,833 ; 27,000 |
+
+Sans TransWarp, les boucles durent exactement autant avant et après : les écarts de −9 % à +6 % mesurés avec la carte, reproduits d'un passage à l'autre, tiennent à l'emplacement du code dans son cache, que 2c a déplacé (886 octets de moins). L'étape 2c ne ralentit rien.
+
+### Écriture exacte de F et E (R-04, 2026-11-26)
+
+Réalisée après la confrontation (Données IMP-0211, complément du 2026-11-26). Sous Golden Gate et sur l'hôte, la sonde de confrontation donne désormais 647 lignes R-04 identiques sur 647 (2^58 écrit `288230376151711744`, `FLT_MAX` au format F0.0 `340282346638528859811704183484516925440`). `build/CONFR.po` est reconstruite avec cette écriture.
+
+| N° | Action | Attendu | Résultat |
+|---|---|---|---|
+| 7 | Avec la nouvelle `CONFR.po` : `CONFR > IIGS2.OUT`, puis comparaison avec `HOTE.OUT` | R-03 à R-06 identiques, R-04 compris | |

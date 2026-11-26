@@ -432,94 +432,189 @@ NatureErreur donnees_cca(const float *v, ChaineSurPile *res)
 
 /* --- écriture des nombres (IMP-0211) --------------------------------------- */
 
-static double puissance_dix(int k)
-{
-    double p = 1.0;
-    while (k > 0) { p = p * 10.0; k--; }
-    return p;
-}
+/* Écriture exacte des formats F et E (IMP-0211 ; IMP-0286, inventaire R-04).
+   Un réel vaut m x 2^k, m entier de 24 bits au plus ; sa valeur décimale
+   exacte est S x 10^-f : S = m x 2^k et f = 0 si k >= 0, S = m x 5^-k et
+   f = -k sinon. S est calculé en base 10 000 (au plus 112 chiffres, pour
+   2^-149), puis arrondi en décimal, la moitié s'éloignant de zéro. Le résultat
+   est exact et le même sur toutes les cibles, sans calcul flottant : le calcul
+   en double ou en format étendu écrivait faux au-delà de 2^53, chaque cible à
+   sa façon (confrontation de l'Apple IIGS et de l'hôte, 2026-11-26). */
 
-static double plancher(double x)
-{
-    return floor(x);
-}
+#define TRANCHES 30                  /* tranches de 4 chiffres : 120 chiffres */
 
-/* Chiffres décimaux de l'entier positif x (double) dans s ; renvoie leur nombre. */
-static unsigned int chiffres_entier(double x, char *s)
+typedef struct {
+    uint16_t t[TRANCHES];             /* poids faible d'abord */
+    unsigned int n;
+} Decimal;
+
+static void decimal_multiplier(Decimal *x, uint32_t f)
 {
-    char t[320];
-    unsigned int n = 0;
+    uint32_t retenue = 0;
+    uint32_t v;
     unsigned int i;
-    double q;
-    int c;
-    do {
-        q = plancher(x / 10.0);
-        c = (int) (x - q * 10.0 + 0.5);              /* borné : inexact au-delà de 2^53 (§4) */
-        t[n++] = (char) ('0' + (c < 0 ? 0 : c > 9 ? 9 : c));
-        x = q;
-    } while (x >= 1.0 && n < sizeof t);
-    for (i = 0; i < n; i++) s[i] = t[n - 1 - i];
+
+    for (i = 0; i < x->n; i++) {
+        v = (uint32_t) x->t[i] * f + retenue;
+        x->t[i] = (uint16_t) (v % 10000u);
+        retenue = v / 10000u;
+    }
+    while (retenue != 0 && x->n < TRANCHES) {
+        x->t[x->n] = (uint16_t) (retenue % 10000u);
+        x->n++;
+        retenue = retenue / 10000u;
+    }
+}
+
+/* Chiffres exacts de |*v| dans s, sans zéro de tête (« 0 » pour zéro) ; f
+   reçoit le nombre de chiffres après la virgule. Renvoie le nombre de
+   chiffres. */
+static unsigned int chiffres_exacts(const float *v, char *s, unsigned int *f)
+{
+    uint32_t u;
+    uint32_t m;
+    unsigned int e;
+    int k;
+    Decimal x;
+    unsigned int i;
+    unsigned int n = 0;
+    unsigned int c;
+    int j;
+
+    memcpy(&u, v, 4);
+    e = (unsigned int) ((u >> 23) & 0xFFu);
+    m = u & 0x7FFFFFul;
+    if (e == 0) {
+        k = -149;                                     /* dénormalisé */
+    } else {
+        m |= 0x800000ul;
+        k = (int) e - 150;
+    }
+    *f = 0;
+    if (m == 0) {
+        s[0] = '0';
+        return 1;
+    }
+    x.t[0] = (uint16_t) (m % 10000u);
+    x.t[1] = (uint16_t) (m / 10000u);                 /* m < 2^24 < 10^8 */
+    x.n = 2;
+    if (k >= 0) {
+        while (k >= 13) { decimal_multiplier(&x, 8192u); k -= 13; }
+        if (k > 0) decimal_multiplier(&x, (uint32_t) 1 << k);
+    } else {
+        *f = (unsigned int) -k;
+        k = -k;
+        while (k >= 4) { decimal_multiplier(&x, 625u); k -= 4; }
+        while (k > 0) { decimal_multiplier(&x, 5u); k--; }
+    }
+    while (x.n > 1 && x.t[x.n - 1] == 0) x.n--;
+    for (i = x.n; i > 0; i--) {
+        c = x.t[i - 1];
+        for (j = 3; j >= 0; j--) {
+            s[n + (unsigned int) j] = (char) ('0' + c % 10u);
+            c = c / 10u;
+        }
+        n += 4;
+    }
+    for (i = 0; i + 1 < n && s[i] == '0'; i++) ;      /* zéros de tête */
+    if (i > 0) {
+        memmove(s, s + i, n - i);
+        n -= i;
+    }
     return n;
 }
 
-/* Chiffres de x sur exactement k positions, zéros de tête compris. */
-static void chiffres_fixes(double x, unsigned int k, char *s)
+/* Ajoute une unité au dernier chiffre de s (n chiffres) ; une retenue au-delà
+   du premier chiffre ajoute un « 1 » en tête. Renvoie le nombre de chiffres. */
+static unsigned int incrementer(char *s, unsigned int n)
 {
-    unsigned int i;
-    double q;
-    int c;
-    for (i = k; i > 0; i--) {
-        q = plancher(x / 10.0);
-        c = (int) (x - q * 10.0 + 0.5);              /* borné : inexact au-delà de 2^53 (§4) */
-        s[i - 1] = (char) ('0' + (c < 0 ? 0 : c > 9 ? 9 : c));
-        x = q;
+    unsigned int i = n;
+    while (i > 0) {
+        if (s[i - 1] != '9') {
+            s[i - 1]++;
+            return n;
+        }
+        s[i - 1] = '0';
+        i--;
     }
+    memmove(s + 1, s, n);
+    s[0] = '1';
+    return n + 1;
 }
 
 unsigned int donnees_ecrire_nombre(const float *v, unsigned char type, unsigned char e, unsigned char d,
                                    char *sortie)
 {
-    double x = (double) *v;
-    int negatif = x < 0.0;
+    int negatif = (double) *v < 0.0;
+    char exact[130];
+    char r[260];
     char corps[320];
+    unsigned int n;
+    unsigned int f;
     unsigned int lg = 0;
+    unsigned int ln;
     unsigned int c;
     unsigned int k;
-    double p;
-    double r;
-    double ent;
-    int expo = 0;
+    unsigned int i;
+    int expo;
 
-    if (negatif) x = -x;
     if (type == RCIM_DESC_U) {
         lg = decompilateur_ecrire_reel_chiffres(v, 7, sortie);   /* IMP-0211 : sept chiffres */
         sortie[lg++] = ' ';
         sortie[lg] = '\0';
         return lg;
     }
-    p = puissance_dix(d);
-    if (type == RCIM_DESC_E && x != 0.0) {           /* mantisse de 1 à 10 exclu */
-        while (x >= 10.0) { x = x / 10.0; expo++; }
-        while (x < 1.0) { x = x * 10.0; expo--; }
-    }
-    r = plancher(x * p + 0.5);                        /* arrondi, moitié loin de zéro */
-    if (type == RCIM_DESC_E && r >= 10.0 * p) { r = plancher(r / 10.0 + 0.5); expo++; }
-    ent = plancher(r / p);
+    n = chiffres_exacts(v, exact, &f);
     k = 0;
     if (negatif) corps[k++] = '-';
-    k += chiffres_entier(ent, corps + k);
-    c = k;                                            /* signe et chiffres avant le point */
-    if (d > 0) {
-        corps[k++] = '.';
-        chiffres_fixes(r - ent * p, d, corps + k);
-        k += d;
-    }
-    if (type == RCIM_DESC_E) {
+    if (type == RCIM_DESC_E) {                        /* d + 1 chiffres significatifs */
+        expo = (int) n - 1 - (int) f;
+        if (n <= (unsigned int) d + 1u) {
+            memcpy(r, exact, n);
+            for (ln = n; ln < (unsigned int) d + 1u; ln++) r[ln] = '0';
+        } else {
+            ln = (unsigned int) d + 1u;
+            memcpy(r, exact, ln);
+            if (exact[ln] >= '5' && incrementer(r, ln) > ln) expo++;   /* 9,99... -> 10 */
+        }
+        corps[k++] = r[0];
+        c = k;                                        /* signe et chiffre avant le point */
+        if (d > 0) {
+            corps[k++] = '.';
+            memcpy(corps + k, r + 1, d);
+            k += d;
+        }
         corps[k++] = 'E';
         corps[k++] = expo < 0 ? '-' : '+';
         if (expo < 0) expo = -expo;
         corps[k++] = (char) ('0' + expo / 10);
         corps[k++] = (char) ('0' + expo % 10);
+    } else {                                          /* F : d décimales */
+        if (d >= f) {
+            memcpy(r, exact, n);
+            for (ln = n; ln < n + d - f; ln++) r[ln] = '0';
+        } else if (n > f - d) {
+            ln = n - (f - d);
+            memcpy(r, exact, ln);
+            if (exact[ln] >= '5') ln = incrementer(r, ln);
+        } else {                                      /* valeur x 10^d < 1 */
+            ln = 1;
+            r[0] = n == f - d && exact[0] >= '5' ? '1' : '0';
+        }
+        if (ln < (unsigned int) d + 1u) {             /* au moins un chiffre entier */
+            i = (unsigned int) d + 1u - ln;
+            memmove(r + i, r, ln);
+            memset(r, '0', i);
+            ln += i;
+        }
+        memcpy(corps + k, r, ln - d);
+        k += ln - d;
+        c = k;                                        /* signe et chiffres avant le point */
+        if (d > 0) {
+            corps[k++] = '.';
+            memcpy(corps + k, r + ln - d, d);
+            k += d;
+        }
     }
     while (c < e) { sortie[lg++] = ' '; c++; }
     memcpy(sortie + lg, corps, k);
@@ -761,7 +856,7 @@ void donnees_nombre_entier(long v, float *r)
     if (a >= puissance[n + 2]) n += 2;
     if (a >= puissance[n + 1]) n += 1;
     if (n < 23) a = a << (23 - n);
-    x.u = signe | ((unsigned long) (127 + n) << 23) | (a & 0x7FFFFFul);
+    x.u = (uint32_t) signe | ((uint32_t) (127 + n) << 23) | (uint32_t) (a & 0x7FFFFFul);
     *r = x.f;
 }
 

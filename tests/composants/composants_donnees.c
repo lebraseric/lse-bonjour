@@ -6,6 +6,7 @@
    §5-2, §6-2.3, §6-2.4, §6-2.6.
    Niveau : composants. */
 
+#include <stdint.h>
 #include <string.h>
 #include <float.h>
 #include "../commun/verif.h"
@@ -220,6 +221,21 @@ int main(void)
         for (i = 0; s[i] != '\0'; i++)
             if (!(s[i] == ' ' || (s[i] >= '0' && s[i] <= '9'))) propre = 0;
         VERIFIER(propre);
+    }
+    {   /* écriture exacte de F et E (IMP-0211 ; IMP-0286, R-04) : la valeur exacte du
+           float, arrondie, la moitié s'éloignant de zéro ; la même sur les deux cibles */
+        float plus_petit;
+        uint32_t u = 1;
+        memcpy(&plus_petit, &u, 4);                                   /* 2^-149 */
+        VERIFIER(nombre(288230376151711744.0f, RCIM_DESC_F, 0, 0, "288230376151711744"));   /* 2^58 */
+        VERIFIER(nombre(FLT_MAX, RCIM_DESC_F, 0, 0, "340282346638528859811704183484516925440"));
+        VERIFIER(nombre(1.0e20f, RCIM_DESC_F, 30, 2, "         100000002004087734272.00"));
+        VERIFIER(nombre(0.1f, RCIM_DESC_F, 1, 20, "0.10000000149011611938"));
+        VERIFIER(nombre(1.0f / 3.0f, RCIM_DESC_E, 1, 12, "3.333333432674E-01"));
+        VERIFIER(nombre(plus_petit, RCIM_DESC_E, 1, 3, "1.401E-45"));
+        VERIFIER(nombre(0.125f, RCIM_DESC_F, 1, 2, "0.13"));                 /* moitié */
+        VERIFIER(nombre(-0.125f, RCIM_DESC_F, 1, 2, "-0.13"));
+        VERIFIER(nombre(9.9999f, RCIM_DESC_E, 1, 2, "1.00E+01"));            /* retenue */
     }
     VERIFIER(nombre(10400600.0f, RCIM_DESC_E, 3, 4, "  1.0401E+07"));
     VERIFIER(nombre(10400600.0f, RCIM_DESC_F, 2, 1, "10400600.0"));
