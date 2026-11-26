@@ -168,7 +168,7 @@ int main(void)
            ancre - plus_bas, BORNE);
 
     programme_initialiser();
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBPILE"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBPILE"));
     plateforme_espace_vider(ESPACE_TEMPORAIRES);
     plateforme_espace_vider(ESPACE_DONNEES);
 

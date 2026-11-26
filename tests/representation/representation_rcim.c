@@ -348,7 +348,7 @@ int main(void)
     /* Réels du T1600 : 23 bits significatifs, demie en s'éloignant de zéro
        (IMP-0280) ; les valeurs attendues sont des multiples entiers de l'unité
        du dernier rang gardé, 2^(e-22) pour 2^e <= |z| < 2^(e+1). */
-    { long double z;
+    { ReelLarge z;
       float f;
       z = 8.2L; rcim_arrondir_23(&z);
       VERIFIER(z * 524288.0L == 4299162.0L);                 /* 8.2 x 2^19 = 4299161,6 */

@@ -58,13 +58,25 @@ static const char *verif_nom_suite = "";
         return (int) (verif_nb_echecs > 255 ? 255 : verif_nb_echecs);      \
     } while (0)
 
+/* Bibliothèques d'essai des suites (IMP-0286) : chemin relatif au répertoire
+   d'exécution des suites, build/ pour les deux cibles ; séparateur de la
+   cible. LSE_ESSAIS LSE_SEP "BIBTEST" désigne build/tests/BIBTEST sous
+   Golden Gate, build/posix/essais/BIBTEST sur l'hôte. */
+#ifdef __ORCAC__
+#define LSE_ESSAIS "tests"
+#define LSE_SEP    ":"
+#else
+#define LSE_ESSAIS "posix/essais"
+#define LSE_SEP    "/"
+#endif
+
 /* Réel passé par adresse aux interfaces du noyau (IMP-0286, inventaire R-01) :
    adresse d'une copie de x, prise dans une réserve tournante de 16 places, de
    sorte que plusieurs arguments d'un même appel restent distincts. Les suites
    n'emploient pas de littéral composé : sous ORCA/C 2.2.1, une fonction qui en
    contient plante à l'exécution dès que le bit 1 ou le bit 3 de #pragma debug
    est mis (profil dev ; constaté le 2026-11-26). */
-static const float *reel_adr(float x)
+static inline const float *reel_adr(float x)
 {
     static float reserve[16];
     static unsigned int rang = 0;

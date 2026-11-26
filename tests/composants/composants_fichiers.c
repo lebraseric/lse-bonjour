@@ -6,6 +6,7 @@
    exemples de LSE15 §6-3.3 et §6-3.4.
    Niveau : composants, sur fichiers réels (bibliothèque tests:BIBFICH). */
 
+#include <stdlib.h>
 #include "compilateur_outils.h"
 #include "../../src/noyau/programme.h"
 #include "../../src/noyau/interprete.h"
@@ -96,7 +97,7 @@ int main(void)
     programme_initialiser();
     pile_initialiser(&pile);
     bouchon_console(aucune);
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBFICH"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBFICH"));
     plateforme_espace_vider(ESPACE_TEMPORAIRES);
     plateforme_espace_vider(ESPACE_DONNEES);
     plateforme_espace_vider(ESPACE_PROGRAMMES);
@@ -243,7 +244,7 @@ int main(void)
         VERIFIER_EGAL(ERR_F_UNITE, fichiers_charger("UN", FICHIERS_UNITE, 1, &type, &lu, &lg));
         VERIFIER_EGAL(ERR_F_UNITE, fichiers_supprimer("UN", FICHIERS_UNITE, 0));
         VERIFIER_EGAL(ERR_F_UNITE, fichiers_cataloguer("P2", "UN", 0, 1));
-        plateforme_unite_designer("tests:BIBFUN");
+        plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBFUN");
         fichiers_supprimer("UN", FICHIERS_UNITE, 0);              /* essai précédent */
         VERIFIER_EGAL(ERR_AUCUNE, fichiers_garer("UN", FICHIERS_UNITE, 1, ENREG_CHAINE, octets, 4));
         VERIFIER(plateforme_fichier_existe(ESPACE_UNITE_DONNEES, "UN"));
@@ -259,15 +260,15 @@ int main(void)
 
     /* fichier présent mais refusé : F 27, non « fichier inexistant » (IMP-0249 ; audit
        du code, AC-29) ; un répertoire non vide tient lieu de fichier verrouillé */
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBFICH:TEMPORAIRES:REP"));
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBFICH"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBFICH" LSE_SEP "TEMPORAIRES" LSE_SEP "REP"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBFICH"));
     ERREUR(ERR_F_ENTREE_SORTIE, "1 SUPPRIMER 'REP'", "2 TERMINER");
     ERREUR(ERR_F_ENTREE_SORTIE, "1 SUPPRIMER 'REP',1", "2 TERMINER");
     ERREUR(ERR_F_ENTREE_SORTIE, "1 A_1;GARER A,1,'REP'", "2 TERMINER");
-    if (plateforme_bibliotheque_ouvrir("tests:BIBFICH:TEMPORAIRES:REP") == PLAT_OK) {
+    if (plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBFICH" LSE_SEP "TEMPORAIRES" LSE_SEP "REP") == PLAT_OK) {
         VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_RACINE));
     }
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBFICH"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBFICH"));
     VERIFIER_EGAL(PLAT_OK, plateforme_fichier_supprimer(ESPACE_TEMPORAIRES, "REP"));
 
     contexte_vider();

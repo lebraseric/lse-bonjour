@@ -117,7 +117,7 @@ int main(void)
 {
     VERIF_DEBUT("composants/moniteur");
     programme_initialiser();
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBMON"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBMON"));
     plateforme_espace_vider(ESPACE_PROGRAMMES);
     plateforme_espace_vider(ESPACE_DONNEES);
     plateforme_fichier_supprimer(ESPACE_RACINE, "CATALOGUE");
@@ -397,15 +397,15 @@ int main(void)
     }
 
     /* --- DUPLIQUER (LSE F4, LAFOND83 p. 109, IMP-0258) ------------------------------ */
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBUNI"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBUNI"));
     plateforme_espace_vider(ESPACE_PROGRAMMES);
     plateforme_espace_vider(ESPACE_DONNEES);
     plateforme_fichier_supprimer(ESPACE_RACINE, "CATALOGUE");
     configuration_session.profil = PROFIL_T1600_F4;
     SESSION("BO" X, ID1, "1 X_9" X, "2 TERMINER" X, "RA" X, "DUP" X, "RA" X, "DUQ" X,
             "1 A_1;GARER A,1,'#DD'" X, "EX" X, "1" X, "AU" X);
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBMON"));
-    plateforme_unite_designer("tests:BIBUNI");
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBMON"));
+    plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBUNI");
     SESSION("BO" X, ID1, "DU" X, "$DUP,P" X, "DU" X, "$DUP,P" X, "DU" X, "$*,D" X, "DU" X, "$XYZ,P" X,
             "DU" X, "$DUQ" X, "DU" X, "Q2,P" X, "DU" X, "SE*" X, "SU" X, "SEC,P" X, "DU" X, "$SEC" X,
             "TA" X, "SEC" X, "DU" X, "Z*" X, "AP" X, "DUP" X, "LI" X, "1" X, "AU" X);
@@ -468,7 +468,7 @@ int main(void)
     VERIFIER(contient("TABLE DES FICHIERS A PARTIR DE $*\r\nERREUR F 29\r\n"
                       "UTILISATION DISQUE A PARTIR DE $*\r\nERREUR F 29\r\n"));
     /* autres profils : « $ » refusé */
-    plateforme_unite_designer("tests:BIBUNI");
+    plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBUNI");
     configuration_session.profil = PROFIL_T1600_V4;
     SESSION("BO" X, ID1, "1 A_1" X, "RA" X, "$PRP" X, "AP" X, "$PRP" X, "TA" X, "$*" X, "AU" X);
     VERIFIER(contient("RANGER $PRP\r\n????\r\nAPPELER $PRP\r\n????\r\nTABLE DES FICHIERS A PARTIR DE $*\r\n????\r\n"));
@@ -539,12 +539,16 @@ int main(void)
     VERIFIER(contient("\r\nABC\r\nTERMINE EN LIGNE 020\r\n"));
     VERIFIER(ruban_vaut("B\x13" "B"));
     configuration_session.profil = PROFIL_MITRA15_V8;
-    ruban_ecrire("X\r");                                  /* NUL, CR et LF de / perforés ;
-                                                             Golden Gate range CR en LF dans un
-                                                             fichier TXT et relit tout LF en CR */
+    ruban_ecrire("X\r");                                  /* NUL, CR et LF de / perforés */
     SESSION("BO" X, "10 AFFICHER[U,/,U]EQC(18)!'A'!EQC(0),'B'" X, "20 AFFICHER[U]EQC(20)!'C'" X,
             "30 TERMINER" X, "EX" X, "10" X, "AU" X);
+#ifdef __ORCAC__
+    /* Golden Gate range CR en LF dans un fichier TXT et relit tout LF en CR :
+       le CR LF perforé est relu CR CR. */
     VERIFIER(ruban_vaut_n("X\rA\0\r\rB", 7));
+#else
+    VERIFIER(ruban_vaut_n("X\rA\0\r\nB", 7));            /* octets perforés, CR LF */
+#endif
     ruban_ecrire("");                                     /* frappe et messages non perforés */
     SESSION("BO" X, "10 AFFICHER[U]EQC(18)!'A'" X, "20 LIRE B" X, "30 AFFICHER[U]'C'" X, "40 TERMINER" X,
             "EX" X, "10" X, "5" X, "?'D'" X, "AU" X);       /* la lecture n'arrête pas, le retour si */
@@ -556,7 +560,7 @@ int main(void)
     ruban_ecrire("");
     SESSION("BO" X, "?EQC(18)" X, "?'A'" X, "AU" X);        /* après une ligne de bureau */
     VERIFIER(!plateforme_fichier_existe(ESPACE_RUBAN, "RUBAN"));
-    plateforme_ruban_designer("tests:ABSENT:RUBAN");        /* écriture impossible : EX 52 */
+    plateforme_ruban_designer(LSE_ESSAIS LSE_SEP "ABSENT" LSE_SEP "RUBAN");        /* écriture impossible : EX 52 */
     SESSION("BO" X, "10 AFFICHER[U]EQC(18)!'A'" X, "20 TERMINER" X, "EX" X, "10" X, "AU" X);
     VERIFIER(contient("(EX.) 52 EN LIGNE 010"));
     plateforme_ruban_designer(NULL);

@@ -33,8 +33,8 @@ int main(void)
     VERIF_DEBUT("plateforme/fichiers");
     for (i = 0; i < sizeof bloc; i++) bloc[i] = (unsigned char) i;
 
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBTEST"));
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBTEST"));   /* déjà créée */
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST"));   /* déjà créée */
     VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_TEMPORAIRES));
     VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_DONNEES));
 
@@ -71,17 +71,17 @@ int main(void)
        répertoire non vide tient lieu de fichier présent mais refusé, Golden Gate
        ne sachant pas verrouiller un fichier */
     VERIFIER_EGAL(PLAT_INEXISTANT, plateforme_fichier_ouvrir(ESPACE_PROGRAMMES, "ABSENT", FICHIER_MISE_A_JOUR, &f));
-    plateforme_unite_designer("tests:BIBTEST:NULLEPART");               /* répertoire absent */
+    plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBTEST" LSE_SEP "NULLEPART");               /* répertoire absent */
     VERIFIER_EGAL(PLAT_INEXISTANT, plateforme_fichier_ouvrir(ESPACE_UNITE_PROGRAMMES, "ABSENT", FICHIER_LECTURE, &f));
     plateforme_unite_designer(NULL);
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBTEST:DONNEES:REP"));
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBTEST"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST" LSE_SEP "DONNEES" LSE_SEP "REP"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST"));
     VERIFIER_EGAL(PLAT_ERREUR, plateforme_fichier_ouvrir(ESPACE_DONNEES, "REP", FICHIER_MISE_A_JOUR, &f));
     VERIFIER_EGAL(PLAT_ERREUR, plateforme_fichier_supprimer(ESPACE_DONNEES, "REP"));
-    if (plateforme_bibliotheque_ouvrir("tests:BIBTEST:DONNEES:REP") == PLAT_OK) {
+    if (plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST" LSE_SEP "DONNEES" LSE_SEP "REP") == PLAT_OK) {
         VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_RACINE));
     }
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBTEST"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBTEST"));
     VERIFIER_EGAL(PLAT_OK, plateforme_fichier_supprimer(ESPACE_DONNEES, "REP"));
 
     /* vidage de l'espace temporaire (BONJOUR, AU REVOIR) */
@@ -97,7 +97,7 @@ int main(void)
     VERIFIER(plateforme_espace_parcourir(ESPACE_TEMPORAIRES, voir, NULL));
     VERIFIER(nb_vus == 3 && strstr(vus, "A,") != NULL && strstr(vus, "B,") != NULL
              && strstr(vus, "C,") != NULL);
-    plateforme_unite_designer("tests:BIBTEST:NULLEPART");
+    plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBTEST" LSE_SEP "NULLEPART");
     VERIFIER(!plateforme_espace_parcourir(ESPACE_UNITE_PROGRAMMES, voir, NULL));   /* répertoire absent */
     plateforme_unite_designer(NULL);
     VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_TEMPORAIRES));

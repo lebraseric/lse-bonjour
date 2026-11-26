@@ -5,6 +5,7 @@
    PG66 et PG66 bis d'INRDP75 (5e partie, §4-1) reproduits à l'octet près.
    Niveau : composants, sur fichiers réels (bibliothèque tests:BIBCOD). */
 
+#include <stdlib.h>
 #include "compilateur_outils.h"
 #include "../../src/noyau/programme.h"
 #include "../../src/noyau/fichiers.h"
@@ -109,7 +110,7 @@ int main(void)
     deux_trois[2] = NULL;
     VERIF_DEBUT("composants/codage");
     programme_initialiser();
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBCOD"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBCOD"));
     plateforme_espace_vider(ESPACE_TEMPORAIRES);
     plateforme_espace_vider(ESPACE_DONNEES);
     entrer(flit);

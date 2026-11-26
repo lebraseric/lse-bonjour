@@ -153,7 +153,7 @@ int main(void)
     programme_initialiser();
     pile_initialiser(&pile);
     bouchon_console(aucune);
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBLIO"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBLIO"));
     plateforme_espace_vider(ESPACE_PROGRAMMES);
     plateforme_espace_vider(ESPACE_DONNEES);
     plateforme_fichier_supprimer(ESPACE_RACINE, "CATALOGUE");
@@ -228,13 +228,13 @@ int main(void)
     VERIFIER_EGAL(ERR_AUCUNE, bibliotheque_supprimer(ESPACE_DONNEES, "DATA"));
     /* programme présent mais refusé : F 27, non « fichier inexistant » (IMP-0249 ; audit
        du code, AC-29) ; un répertoire non vide tient lieu de fichier verrouillé */
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBLIO:PROGRAMMES:REP"));
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBLIO"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBLIO" LSE_SEP "PROGRAMMES" LSE_SEP "REP"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBLIO"));
     VERIFIER_EGAL(ERR_F_ENTREE_SORTIE, bibliotheque_supprimer(ESPACE_PROGRAMMES, "REP"));
-    if (plateforme_bibliotheque_ouvrir("tests:BIBLIO:PROGRAMMES:REP") == PLAT_OK) {
+    if (plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBLIO" LSE_SEP "PROGRAMMES" LSE_SEP "REP") == PLAT_OK) {
         VERIFIER_EGAL(PLAT_OK, plateforme_espace_vider(ESPACE_RACINE));
     }
-    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir("tests:BIBLIO"));
+    VERIFIER_EGAL(PLAT_OK, plateforme_bibliotheque_ouvrir(LSE_ESSAIS LSE_SEP "BIBLIO"));
     VERIFIER_EGAL(PLAT_OK, plateforme_fichier_supprimer(ESPACE_PROGRAMMES, "REP"));
 
     /* EXECUTER α{,β} (LSE15 §5-7.3, point B5) */
@@ -287,7 +287,7 @@ int main(void)
     VERIFIER_EGAL(ERR_F_UNITE, bibliotheque_ranger("ATTEN", 0, 0, 1));
     VERIFIER_EGAL(ERR_F_UNITE, bibliotheque_appeler("ATTEN", 0, 1));
     VERIFIER_EGAL(ERR_F_UNITE, bibliotheque_supprimer(ESPACE_UNITE_PROGRAMMES, "ATTEN"));
-    plateforme_unite_designer("tests:BIBLUN");
+    plateforme_unite_designer(LSE_ESSAIS LSE_SEP "BIBLUN");
     plateforme_fichier_supprimer(ESPACE_UNITE_PROGRAMMES, "ATTEN");
     plateforme_fichier_supprimer(ESPACE_UNITE_RACINE, "CATALOGUE");
     VERIFIER(charger(attente));
