@@ -6,7 +6,7 @@
    de sortie 255. Programme SONDEE de l'image ; hors de « make tests ».
    Jamais lié dans LSE. */
 
-#include "../../src/plateforme/console_iigs.h"
+#include "../../src/plateforme/iigs/console_iigs.h"
 #include "../../src/interfaces/interface_console.h"
 #include "../../src/interfaces/cible.h"
 

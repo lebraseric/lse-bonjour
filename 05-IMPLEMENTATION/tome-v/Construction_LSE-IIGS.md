@@ -139,7 +139,7 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
   - Par défaut, un programme ORCA/C emploie la pile allouée par le lanceur, 4 Kio sous le shell ORCA. La bibliothèque d'ORCA/C y loge aussi la page directe de SANE (manuel ORCA/C 2.2, chap. 13, `stacksize`).
   - Le compilateur analyse une ligne par descente récursive (Compilateur §2, IMP-0164). Chaque niveau de parenthèses coûte 238 octets de pile, une fonction imbriquée 284, un indice imbriqué 302.
   - Une ligne valide demande ainsi jusqu'à 11 021 octets sous `main` : `?` suivi de 38 niveaux de parenthèses, 78 caractères.
-- **Choix :** `#pragma stacksize 16384` dans `src/plateforme/main.c`, seul fichier `.root` (IMP-0142). Aucune borne d'imbrication n'est codée dans le compilateur : toute ligne valide est acceptée.
+- **Choix :** `#pragma stacksize 16384` dans `src/plateforme/iigs/main.c`, seul fichier `.root` (IMP-0142). Aucune borne d'imbrication n'est codée dans le compilateur : toute ligne valide est acceptée.
 - **Alternatives envisagées :**
   1. Pile du lanceur (4 Kio) — écartée. Sur l'Apple IIGS, le programme dispose de 3 555 octets sous `main`, et `?(((((((1)))))))`, ligne valide de 16 caractères, déclenche le contrôle de débordement (`#pragma debug` bit 0, IMP-0143). Le programme s'arrête, et le programme courant non rangé est perdu.
   2. 12 Kio, avec les tampons de `corps_afficher` (compilateur) et de `decompilateur_decompiler` rendus statiques — écartée : marge plus faible au pire cas, et contraire à la justification de réentrance d'IMP-0165.
@@ -196,7 +196,7 @@ LSE_SEGMENT("contexte")
 /* ... */
 ```
 
-**Inclusions entre en-têtes.** ORCA/C résout un `#include "…"` relatif par rapport au répertoire courant de la compilation, y compris lorsqu'il figure dans un en-tête inclus (constaté le 2026-10-22). Tous les répertoires de compilation (`src/noyau`, `src/plateforme`, `tests/<niveau>`) sont à deux niveaux sous la racine du dépôt (IMP-0140) : dans un en-tête, une inclusion vers un autre en-tête du dépôt s'écrit donc `#include "../../src/<répertoire>/<fichier>.h"`, forme valable depuis chacun d'eux. Dans un fichier `.c` de `src/`, la forme courte ci-dessus (`"../interfaces/…"`, ou le nom seul pour un en-tête du même répertoire) reste valable, le fichier étant compilé depuis son propre répertoire.
+**Inclusions entre en-têtes.** ORCA/C résout un `#include "…"` relatif par rapport au répertoire courant de la compilation, y compris lorsqu'il figure dans un en-tête inclus (constaté le 2026-10-22). Tous les répertoires de compilation (`src/noyau`, `src/plateforme`, `tests/<niveau>`) sont à deux niveaux sous la racine du dépôt (IMP-0140) : dans un en-tête, une inclusion vers un autre en-tête du dépôt s'écrit donc `#include "../../src/<répertoire>/<fichier>.h"`, forme valable depuis chacun d'eux. Dans un fichier `.c` de `src/`, la forme courte ci-dessus (`"../interfaces/…"`, ou le nom seul pour un en-tête du même répertoire) reste valable, le fichier étant compilé depuis son propre répertoire. Les fichiers de `src/plateforme/iigs/` (IMP-0286) sont compilés depuis `src/plateforme`, qui reste à deux niveaux sous la racine : ils incluent `"../interfaces/…"` et leurs propres en-têtes sous la forme `"iigs/…"`, relative à ce répertoire courant.
 
 `cible.h` doit précéder `LSE_NOROOT` et toute déclaration `LSE_SEGMENT`. ORCA/C refuse un `_Static_assert` placé juste après une déclaration `segment` (« identifier expected », constaté le 2026-11-26) ; il l'accepte avant, ou après une autre déclaration : les vérifications à la compilation précèdent donc `LSE_SEGMENT`. `plateforme/main.c` est le seul fichier sans `#pragma noroot` et sans déclaration `segment` (il reste dans le segment blanc, comme `moniteur.c`, `analyseur.c`, `erreurs.c` et `console_iigs.c`).
 
@@ -247,7 +247,7 @@ endif
 # du dépôt, les inclusions indirectes n'étant pas suivies règle par règle, et
 # le témoin du profil, réécrit seulement quand PROFIL change ; modifier un
 # en-tête ou changer de profil recompile donc tout ce que la cible demande.
-ENTETES := $(wildcard $(SRC)/interfaces/*.h $(SRC)/noyau/*.h $(SRC)/plateforme/*.h \
+ENTETES := $(wildcard $(SRC)/interfaces/*.h $(SRC)/noyau/*.h $(SRC)/plateforme/iigs/*.h \
                       $(TST)/commun/*.h $(TST)/composants/*.h)
 TEMOIN  := profil.temoin
 $(shell test "`cat $(TEMOIN) 2>/dev/null`" = "$(PROFIL)" || echo "$(PROFIL)" > $(TEMOIN))
@@ -264,8 +264,8 @@ RUBANS    := ruban_CHARG ruban_PERFO
 all: $(PROGRAMME) $(IMAGE) $(ESSAIS)
 
 # --- point d'entrée (seul .root, cf. IMP-0142) ---
-main.root main.a: $(SRC)/plateforme/main.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) main.c keep=../../build/main
+main.root main.a: $(SRC)/plateforme/iigs/main.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/main.c keep=../../build/main
 
 # --- src/noyau/ ---
 analyseur.a: $(SRC)/noyau/analyseur.c $(DEPENDANCES)
@@ -322,18 +322,18 @@ taches.a: $(SRC)/noyau/taches.c $(DEPENDANCES)
 fichiers.a: $(SRC)/noyau/fichiers.c $(DEPENDANCES)
 	cd $(SRC)/noyau && $(IIX) compile $(CFLAGS) $(PROFILFLAG) fichiers.c keep=../../build/fichiers
 
-# --- src/plateforme/ ---
-console_iigs.a: $(SRC)/plateforme/console_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) console_iigs.c keep=../../build/console_iigs
+# --- src/plateforme/iigs/ (compilés depuis src/plateforme, IMP-0286) ---
+console_iigs.a: $(SRC)/plateforme/iigs/console_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/console_iigs.c keep=../../build/console_iigs
 
-fichiers_iigs.a: $(SRC)/plateforme/fichiers_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) fichiers_iigs.c keep=../../build/fichiers_iigs
+fichiers_iigs.a: $(SRC)/plateforme/iigs/fichiers_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/fichiers_iigs.c keep=../../build/fichiers_iigs
 
-horloge_iigs.a: $(SRC)/plateforme/horloge_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) horloge_iigs.c keep=../../build/horloge_iigs
+horloge_iigs.a: $(SRC)/plateforme/iigs/horloge_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/horloge_iigs.c keep=../../build/horloge_iigs
 
-memoire_iigs.a: $(SRC)/plateforme/memoire_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) memoire_iigs.c keep=../../build/memoire_iigs
+memoire_iigs.a: $(SRC)/plateforme/iigs/memoire_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/memoire_iigs.c keep=../../build/memoire_iigs
 
 # --- édition de liens : main en premier (manuel ORCA/C, chap. 7) ---
 $(PROGRAMME): main.root main.a moniteur.a analyseur.a programme.a compilateur.a \
@@ -645,7 +645,7 @@ clean:
 conditionnement §5, §21, §27, §20.3
   → Organisation du dépôt : IMP-0135, IMP-0136, IMP-0137, IMP-0138 (limite explicite « construction »)
     → IMP-0140 à IMP-0143, IMP-0192, IMP-0272 (présent chapitre) ; IMP-0193 (Organisation du dépôt)
-      → CODE : build/Makefile, src/interfaces/cible.h, src/interfaces/cible_iigs.h, src/plateforme/main.c (IMP-0272), tests/commun/verif.h, tests/bouchons/
+      → CODE : build/Makefile, src/interfaces/cible.h, src/interfaces/cible_iigs.h, src/plateforme/iigs/main.c (IMP-0272), tests/commun/verif.h, tests/bouchons/
 ```
 
 ---

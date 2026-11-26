@@ -15,7 +15,7 @@
 #include <string.h>
 #include <gsos.h>
 #include <orca.h>
-#include "fichiers_iigs.h"
+#include "iigs/fichiers_iigs.h"     /* depuis src/plateforme (Construction §6) */
 #include "../interfaces/cible.h"
 
 segment "fichiers";

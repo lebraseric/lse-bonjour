@@ -21,8 +21,8 @@
 #include "../noyau/objets.h"
 #include "../noyau/erreurs.h"
 #include "../noyau/bibliotheque.h"
-#include "console_iigs.h"
-#include "fichiers_iigs.h"
+#include "iigs/console_iigs.h"      /* depuis src/plateforme (Construction §6) */
+#include "iigs/fichiers_iigs.h"
 #include "../interfaces/interface_fichiers.h"
 #include "../interfaces/interface_console.h"
 #include "../interfaces/cible.h"

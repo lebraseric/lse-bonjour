@@ -156,11 +156,14 @@ lse-iigs/
 │   │   ├── rcim.c / rcim.h                    (IMP-0193)
 │   │   ├── symboles.c / symboles.h            (IMP-0193)
 │   │   └── fichiers.c / fichiers.h
-│   ├── plateforme/
-│   │   ├── main.c
-│   │   ├── console_iigs.c / console_iigs.h
-│   │   ├── fichiers_iigs.c / fichiers_iigs.h
-│   │   └── memoire_iigs.c / memoire_iigs.h
+│   ├── plateforme/                         (une sous-arborescence par cible, IMP-0286)
+│   │   ├── iigs/                           (compilés par ORCA/C depuis src/plateforme, Construction §6)
+│   │   │   ├── main.c
+│   │   │   ├── console_iigs.c / console_iigs.h
+│   │   │   ├── fichiers_iigs.c / fichiers_iigs.h
+│   │   │   ├── horloge_iigs.c
+│   │   │   └── memoire_iigs.c / memoire_iigs.h
+│   │   └── posix/                          (compilés par le compilateur de l'hôte)
 │   └── interfaces/
 │       ├── cible.h / cible_iigs.h / cible_posix.h   (IMP-0286)
 │       ├── interface_console.h

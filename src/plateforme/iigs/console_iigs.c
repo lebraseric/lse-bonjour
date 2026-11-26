@@ -20,7 +20,7 @@
 #include <string.h>
 #include <gsos.h>
 #include <orca.h>
-#include "console_iigs.h"
+#include "iigs/console_iigs.h"      /* depuis src/plateforme (Construction §6) */
 #include "../interfaces/interface_console.h"
 #include "../interfaces/cible.h"
 

@@ -565,7 +565,7 @@ typedef struct {
 
   extern ConfigurationSession configuration_session;
   ```
-  L'instance est définie dans `src/plateforme/main.c`, qui la remplit une seule fois au lancement à partir de la ligne de commande ; le noyau ne fait que la lire. Une suite de tests définit sa propre instance, ce qui lui permet de compiler sous l'un ou l'autre profil (IMP-0192).
+  L'instance est définie dans `src/plateforme/iigs/main.c`, qui la remplit une seule fois au lancement à partir de la ligne de commande ; le noyau ne fait que la lire. Une suite de tests définit sa propre instance, ce qui lui permet de compiler sous l'un ou l'autre profil (IMP-0192).
 - Alternatives envisagées : un module `session.c` du noyau, avec des fonctions d'accès — écarté : un fichier de plus, absent de la table d'Organisation du dépôt §2.1, sans protection réelle supplémentaire ; un paramètre ajouté à `compilateur_compiler` — écarté : il modifierait l'interface fixée au §4 et devrait être propagé à chaque composant.
 - Justification : `types_communs.h` porte les types employés à la fois par le noyau et par la plateforme (IMP-0136) ; c'est le cas de la configuration, remplie par la plateforme et lue par le noyau.
 - Impact mémoire : 2 octets. Impact disque : sans objet. Impact performances : nul.

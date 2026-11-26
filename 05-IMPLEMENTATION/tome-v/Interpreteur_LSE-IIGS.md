@@ -225,7 +225,7 @@ int          console_interruption(void);    /* ESC frappée depuis la dernière 
 
   `console_lire_ligne` n'est appelée que par le moniteur (Moniteur IMP-0237) ; `console_interruption` est consultée par l'interpréteur à chaque arrivée sur une ligne, retour sur la ligne `FAIRE` compris, et par le moniteur pendant un listage (Moniteur IMP-0239).
 
-  L'interpréteur émet les commandes d'une console de type télétype, comme les décrit LSE15 §6-2.2 : `/` donne un retour chariot puis un interligne, `C` un retour chariot, `L` un interligne. C'est la couche console qui les rend sur l'écran ; sur l'Apple IIGS, un interligne seul passe au début de la ligne suivante (LSE15 : `L` « ne fonctionne pas sur les consoles : se comporte comme `/` »). La réalisation sur l'Apple IIGS (`src/plateforme/console_iigs.c`) relève de l'étape du dialogue ; les tests emploient un bouchon (`tests/bouchons/console_bouchon.c`) qui enregistre l'affichage et fournit les réponses.
+  L'interpréteur émet les commandes d'une console de type télétype, comme les décrit LSE15 §6-2.2 : `/` donne un retour chariot puis un interligne, `C` un retour chariot, `L` un interligne. C'est la couche console qui les rend sur l'écran ; sur l'Apple IIGS, un interligne seul passe au début de la ligne suivante (LSE15 : `L` « ne fonctionne pas sur les consoles : se comporte comme `/` »). La réalisation sur l'Apple IIGS (`src/plateforme/iigs/console_iigs.c`) relève de l'étape du dialogue ; les tests emploient un bouchon (`tests/bouchons/console_bouchon.c`) qui enregistre l'affichage et fournit les réponses.
 - Alternatives envisagées : une primitive « ligne suivante » choisie par l'interpréteur — écartée : `L` se distinguerait de `/` dans l'interpréteur selon la console, ce qui est l'affaire de la console.
 - Justification : LSE15 §6-2.2 ; Organisation du dépôt (`src/interfaces/`, `src/plateforme/`) ; choix d'Éric du 2026-10-24 (point G1).
 - Impact mémoire : nul. Impact disque : sans objet. Impact performances : un appel par écriture.
@@ -278,7 +278,7 @@ int          console_interruption(void);    /* ESC frappée depuis la dernière 
 **IMP-0223** — *Interface horloge : une lecture de la date et de l'heure*
 - Sujet : comment l'interpréteur obtient-il la date et l'heure sans dépendre de l'Apple IIGS ?
 - Choix : `src/interfaces/interface_horloge.h` déclare `void horloge_lire(InstantHorloge *instant)`, seul point d'entrée de la lecture, et `void horloge_fixer(const InstantHorloge *instant)`, qui fixe l'horloge du système au démarrage de `LSE F4` (Moniteur et console IMP-0279). `InstantHorloge` porte l'année complète, le mois, le jour, l'heure, la minute et la seconde. Deux réalisations :
-  - sur la cible, `src/plateforme/horloge_iigs.c` appelle `time()` et `localtime()` de la bibliothèque d'ORCA/C, qui lisent l'horloge du IIGS (ReadTimeHex, `cc.notes.txt` n° 231), sans appel direct à la Toolbox ;
+  - sur la cible, `src/plateforme/iigs/horloge_iigs.c` appelle `time()` et `localtime()` de la bibliothèque d'ORCA/C, qui lisent l'horloge du IIGS (ReadTimeHex, `cc.notes.txt` n° 231), sans appel direct à la Toolbox ;
   - pour les tests, `tests/bouchons/horloge_bouchon.c` rend un instant fixé par la suite, par défaut celui de l'exemple de LSE15 §4-4.2 (3 novembre 1972, 13 h 3 mn 52 s).
 - Alternatives envisagées : appeler ReadTimeHex de l'outil Misc — écartée : la bibliothèque d'ORCA/C le fait déjà, et le code reste du C standard ; une opération par fonction L.S.E. — écartée : `TEM`, `DAT` et l'amorce d'`ALE` lisent la même grandeur.
 - Justification : IMP-0136 (séparation noyau / plateforme) ; Conditionnement §17 (étape testable par un bouchon).
@@ -382,7 +382,7 @@ Suite `tests/composants/composants_interprete.c` : des programmes compilés par 
 | EXI-0011, EXI-0022 à EXI-0030, EXI-0037 | VM-2205, VM-2206, VM-3101, VM-3102 | IV-IF-0003, ALG-1102 | IMP-0214 à IMP-0219, IMP-0226 | `src/noyau/interprete.c`, `src/noyau/interprete.h` | `tests/composants/composants_interprete.c` |
 | EXI-0045, EXI-0046 | VM-2205, VM-2206 | IV-IF-0003 | IMP-0220 à IMP-0222 | `src/noyau/interprete.c`, `src/interfaces/interface_console.h` | `tests/composants/composants_entrees_sorties.c` |
 | EXI-0011, EXI-0022 à EXI-0030 | VM-2205, VM-2206 | ALG-1102 | IMP-0280 | `src/noyau/rcim.c`, `src/noyau/donnees.c`, `src/noyau/interprete.c`, `src/noyau/compilateur.c` | `tests/representation/representation_rcim.c`, `tests/composants/composants_entrees_sorties.c` |
-| EXI-0011, EXI-0027 | VM-2205, VM-2206 | ALG-1102 | IMP-0223 à IMP-0225 | `src/noyau/interprete.c`, `src/interfaces/interface_horloge.h`, `src/plateforme/horloge_iigs.c` | `tests/composants/composants_horloge.c`, `tests/plateforme/plateforme_horloge.c` |
+| EXI-0011, EXI-0027 | VM-2205, VM-2206 | ALG-1102 | IMP-0223 à IMP-0225 | `src/noyau/interprete.c`, `src/interfaces/interface_horloge.h`, `src/plateforme/iigs/horloge_iigs.c` | `tests/composants/composants_horloge.c`, `tests/plateforme/plateforme_horloge.c` |
 
 ## 9. Point tranché après la première rédaction
 

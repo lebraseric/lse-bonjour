@@ -523,6 +523,6 @@ EXI-0019, EXI-0051, EXI-0061
   → Tome IV §3.3, §17 (ALG-1701)
     → IMP-0185 (numérotation), IMP-0186 (forme des messages), IMP-0187 (granularité), IMP-0195 (structure du diagnostic)
       → CODE : src/noyau/erreurs.h (catalogue), src/noyau/erreurs.c,
-               src/plateforme/main.c (paramètre -LIBELLES)
+               src/plateforme/iigs/main.c (paramètre -LIBELLES)
         → TESTS : à définir avec le catalogue
 ```

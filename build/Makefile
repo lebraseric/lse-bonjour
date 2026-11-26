@@ -40,7 +40,7 @@ endif
 # du dépôt, les inclusions indirectes n'étant pas suivies règle par règle, et
 # le témoin du profil, réécrit seulement quand PROFIL change ; modifier un
 # en-tête ou changer de profil recompile donc tout ce que la cible demande.
-ENTETES := $(wildcard $(SRC)/interfaces/*.h $(SRC)/noyau/*.h $(SRC)/plateforme/*.h \
+ENTETES := $(wildcard $(SRC)/interfaces/*.h $(SRC)/noyau/*.h $(SRC)/plateforme/iigs/*.h \
                       $(TST)/commun/*.h $(TST)/composants/*.h)
 TEMOIN  := profil.temoin
 $(shell test "`cat $(TEMOIN) 2>/dev/null`" = "$(PROFIL)" || echo "$(PROFIL)" > $(TEMOIN))
@@ -57,8 +57,8 @@ RUBANS    := ruban_CHARG ruban_PERFO
 all: $(PROGRAMME) $(IMAGE) $(ESSAIS)
 
 # --- point d'entrée (seul .root, cf. IMP-0142) ---
-main.root main.a: $(SRC)/plateforme/main.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) main.c keep=../../build/main
+main.root main.a: $(SRC)/plateforme/iigs/main.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/main.c keep=../../build/main
 
 # --- src/noyau/ ---
 analyseur.a: $(SRC)/noyau/analyseur.c $(DEPENDANCES)
@@ -115,18 +115,18 @@ taches.a: $(SRC)/noyau/taches.c $(DEPENDANCES)
 fichiers.a: $(SRC)/noyau/fichiers.c $(DEPENDANCES)
 	cd $(SRC)/noyau && $(IIX) compile $(CFLAGS) $(PROFILFLAG) fichiers.c keep=../../build/fichiers
 
-# --- src/plateforme/ ---
-console_iigs.a: $(SRC)/plateforme/console_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) console_iigs.c keep=../../build/console_iigs
+# --- src/plateforme/iigs/ (compilés depuis src/plateforme, IMP-0286) ---
+console_iigs.a: $(SRC)/plateforme/iigs/console_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/console_iigs.c keep=../../build/console_iigs
 
-fichiers_iigs.a: $(SRC)/plateforme/fichiers_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) fichiers_iigs.c keep=../../build/fichiers_iigs
+fichiers_iigs.a: $(SRC)/plateforme/iigs/fichiers_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/fichiers_iigs.c keep=../../build/fichiers_iigs
 
-horloge_iigs.a: $(SRC)/plateforme/horloge_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) horloge_iigs.c keep=../../build/horloge_iigs
+horloge_iigs.a: $(SRC)/plateforme/iigs/horloge_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/horloge_iigs.c keep=../../build/horloge_iigs
 
-memoire_iigs.a: $(SRC)/plateforme/memoire_iigs.c $(DEPENDANCES)
-	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) memoire_iigs.c keep=../../build/memoire_iigs
+memoire_iigs.a: $(SRC)/plateforme/iigs/memoire_iigs.c $(DEPENDANCES)
+	cd $(SRC)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) iigs/memoire_iigs.c keep=../../build/memoire_iigs
 
 # --- édition de liens : main en premier (manuel ORCA/C, chap. 7) ---
 $(PROGRAMME): main.root main.a moniteur.a analyseur.a programme.a compilateur.a \

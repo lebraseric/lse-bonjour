@@ -13,7 +13,7 @@
 
 #include <memory.h>
 #include <orca.h>
-#include "memoire_iigs.h"
+#include "iigs/memoire_iigs.h"      /* depuis src/plateforme (Construction §6) */
 #include "../interfaces/cible.h"
 
 segment "objets";

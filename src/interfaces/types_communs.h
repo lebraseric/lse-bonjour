@@ -36,7 +36,7 @@ typedef unsigned char ProfilImplantation;
 #define PROFIL_EST_T1600(p) ((p) != PROFIL_MITRA15_V8)
 
 /* Configuration de session (IMP-0196) : remplie une fois au lancement par
-   src/plateforme/main.c, puis seulement lue par le noyau. */
+   src/plateforme/iigs/main.c, puis seulement lue par le noyau. */
 typedef struct {
     ProfilImplantation profil;
     unsigned char      libelles;   /* 1 : libellé après le code d'erreur (IMP-0186) */

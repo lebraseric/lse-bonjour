@@ -7,7 +7,7 @@
 **Statut du document :** chapitre du Tome V (spécification détaillée complète de l'implémentation), niveau `05-IMPLEMENTATION/decisions/`
 **Portée :** réalisation physique du gestionnaire d'objets lui-même — stratégie d'allocation interne aux blocs-maîtres de 4 Kio, algorithme de compaction, format de l'en-tête de bloc et encodage de `HandleObjet`. Ce chapitre ne redéfinit ni le contenu logique de RCI-M (chapitre RCI-M), ni la répartition noyau/plateforme/interfaces (chapitre Organisation du dépôt), ni les deux familles d'allocation (chapitre Architecture physique) : il en réalise la seconde famille (handles compactables) dans le détail.
 **Rang normatif :** subordonné à ANN-K (Tome IV), à VM-1601/VM-1602 (Tome III §2.3.11, §2.5.8), à RCI-M (§3, note de dépendance ; §5 ; IMP-0101, IMP-0108) et à Architecture physique (§6.1, IMP-0132 à IMP-0134). Aucune disposition du présent chapitre ne peut contredire ces sources ; il se limite à préciser ce qu'elles ont explicitement laissé ouvert.
-**Place dans le Tome V :** ce chapitre referme le point laissé ouvert par RCI-M (§3, note de dépendance ; §13) et repris sans être refermé par Architecture physique (§6.1, IMP-0132 ; §10) et par Organisation du dépôt (§2.1, qui localise seulement le module dans `src/noyau/objets.c/.h` et `src/plateforme/memoire_iigs.c/.h`, sans en préciser la réalisation interne, IMP-0136). Sa position exacte dans le sommaire final du Tome V n'est pas fixée par ce document.
+**Place dans le Tome V :** ce chapitre referme le point laissé ouvert par RCI-M (§3, note de dépendance ; §13) et repris sans être refermé par Architecture physique (§6.1, IMP-0132 ; §10) et par Organisation du dépôt (§2.1, qui localise seulement le module dans `src/noyau/objets.c/.h` et `src/plateforme/iigs/memoire_iigs.c/.h`, sans en préciser la réalisation interne, IMP-0136). Sa position exacte dans le sommaire final du Tome V n'est pas fixée par ce document.
 
 ---
 
@@ -38,7 +38,7 @@ Tome III (§2.3.11) définit la responsabilité du gestionnaire mémoire : il «
 
 - RCI-M §3 (note de dépendance) : « les décisions physiques propres à ce gestionnaire (stratégie d'allocation, algorithme de compaction, format de son en-tête de bloc) ne sont pas prises par le présent chapitre ». RCI-M §13 le répète comme limite explicite.
 - Architecture physique §6.1 (IMP-0132) : fixe le principe des deux familles d'allocation et le fait que le gestionnaire d'objets s'appuie sur le Memory Manager toolbox, mais indique explicitement, dans son propre statut : « la stratégie d'allocation interne au bloc de 4 Kio, l'algorithme de compaction et le format exact de l'en-tête de bloc restent à préciser dans un chapitre dédié au gestionnaire d'objets ». Architecture physique §10 (Limites explicites) répète ce même point.
-- Organisation du dépôt §2.1 : localise le module (`src/noyau/objets.c/.h`, `src/plateforme/memoire_iigs.c/.h`, `src/interfaces/interface_memoire.h`, segment `"objets"`) mais ne fait, de son propre aveu, que le **localiser** — IMP-0136 ne referme aucun des points ci-dessus.
+- Organisation du dépôt §2.1 : localise le module (`src/noyau/objets.c/.h`, `src/plateforme/iigs/memoire_iigs.c/.h`, `src/interfaces/interface_memoire.h`, segment `"objets"`) mais ne fait, de son propre aveu, que le **localiser** — IMP-0136 ne referme aucun des points ci-dessus.
 
 Le présent chapitre referme ces trois points simultanément.
 
@@ -527,8 +527,8 @@ Tome III §2.3.11, §2.5.8 (VM-1601, VM-1602)
     → Architecture physique §6.1, IMP-0132, IMP-0133, IMP-0134
       → Organisation du dépôt §2.1, IMP-0136 (localisation)
         → IMP-0157 à IMP-0163, IMP-0194, IMP-0243, IMP-0270, IMP-0271 (présent chapitre)
-          → CODE : src/noyau/objets.c, src/noyau/objets.h, src/plateforme/main.c (IMP-0270),
-                   src/plateforme/memoire_iigs.c, src/plateforme/memoire_iigs.h,
+          → CODE : src/noyau/objets.c, src/noyau/objets.h, src/plateforme/iigs/main.c (IMP-0270),
+                   src/plateforme/iigs/memoire_iigs.c, src/plateforme/iigs/memoire_iigs.h,
                    src/interfaces/interface_memoire.h
 ```
 
