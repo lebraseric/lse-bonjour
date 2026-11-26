@@ -109,4 +109,4 @@ Réalisée après la confrontation (Données IMP-0211, complément du 2026-11-26
 
 | N° | Action | Attendu | Résultat |
 |---|---|---|---|
-| 7 | Avec la nouvelle `CONFR.po` : `CONFR > IIGS2.OUT`, puis comparaison avec `HOTE.OUT` | R-03 à R-06 identiques, R-04 compris | |
+| 7 | Avec la nouvelle `CONFR.po` : `CONFR > IIGS2.OUT`, puis comparaison avec `HOTE.OUT` | R-03 à R-06 identiques, R-04 compris | OK : 1 200, 647, 827 et 1 500 lignes identiques (`IIGS2.OUT`) |
