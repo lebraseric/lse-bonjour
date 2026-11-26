@@ -20,6 +20,10 @@ LSE_NOROOT
    les vérifications la précèdent. */
 _Static_assert(sizeof(EntreeSymbole) == 10, "EntreeSymbole : 10 octets");
 _Static_assert(!LSE_CIBLE_IIGS || sizeof(EntreeConstante) == 3, "EntreeConstante : 3 octets");
+_Static_assert(!LSE_CIBLE_IIGS || (unsigned long) SYMBOLES_CAPACITE_MAX * sizeof(EntreeSymbole) <= 65535ul,
+               "table des symboles de 64 Kio au plus");
+_Static_assert(!LSE_CIBLE_IIGS || (unsigned long) CONSTANTES_CAPACITE_MAX * sizeof(EntreeConstante) <= 65535ul,
+               "table des constantes de 64 Kio au plus");
 
 LSE_SEGMENT("rcim")
 

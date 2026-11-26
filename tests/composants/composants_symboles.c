@@ -31,7 +31,7 @@ int main(void)
     VERIF_DEBUT("composants/symboles");
 
     VERIFIER_EGAL(10, sizeof(EntreeSymbole));
-    VERIFIER_EGAL(3, sizeof(EntreeConstante));
+    if (LSE_CIBLE_IIGS) VERIFIER_EGAL(3, sizeof(EntreeConstante));   /* 4 sous POSIX (IMP-0286, T-04) */
 
     /* Recherche et insertion (IMP-0167) : un nom déjà rencontré garde son id */
     VERIFIER_EGAL(SYMB_OK, symboles_chercher_ou_creer("A", 1, SYM_IDENTIFICATEUR, ORIGINE_PROGRAMME, &a));
@@ -123,7 +123,8 @@ int main(void)
     symboles_vider();
 
     /* Plafonds : un tableau alloué ne dépasse pas 64 Kio en modèle small (IMP-0104 ;
-       audit du code, AC-32) ; ajout sans recherche (IMP-0246 ; AP-12) */
+       audit du code, AC-32) ; ajout sans recherche (IMP-0246 ; AP-12) ; mêmes
+       valeurs sur les deux cibles (IMP-0286, L-10) */
     VERIFIER_EGAL(6553u, SYMBOLES_CAPACITE_MAX);
     VERIFIER_EGAL(21845u, CONSTANTES_CAPACITE_MAX);
     nom[3] = '\0';

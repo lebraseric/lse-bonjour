@@ -34,4 +34,13 @@
 typedef long double ReelLarge;
 #define LSE_REEL_LARGE_SANE 1
 
+/* Plafonds physiques des tables du noyau (IMP-0286, inventaire L-10, L-11) :
+   les mêmes sur les deux cibles, pour un même comportement (C 108, EX 03) et
+   des fichiers-programmes échangeables. Sur l'Apple IIGS, chaque table tient
+   dans les 64 Kio d'un tableau en modèle small (vérifié par les modules). */
+#define LSE_SYMBOLES_MAX    6553u    /* entrées de 10 octets (IMP-0104) */
+#define LSE_CONSTANTES_MAX  21845u   /* entrées de 3 octets (IMP-0104) */
+#define LSE_PILE_MAX        9362u    /* éléments de 7 octets (IMP-0145) */
+#define LSE_CASES_MAX       13107u   /* cases de 5 octets (IMP-0179) */
+
 #endif

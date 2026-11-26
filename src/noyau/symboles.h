@@ -15,6 +15,7 @@
 #define LSE_SYMBOLES_H
 
 #include "../../src/noyau/objets.h"
+#include "../../src/interfaces/cible.h"   /* plafonds (IMP-0286, L-10) */
 
 typedef unsigned char NatureSymbole;
 #define SYM_IDENTIFICATEUR  0   /* catégorie effective tenue par l'état d'exécution */
@@ -45,8 +46,8 @@ typedef struct {
 #define SYMBOLES_NOM_MAX        5
 /* Chaque table est un seul tableau alloué, qui ne dépasse pas 64 Kio en modèle
    small (IMP-0104) : 6 553 symboles, 21 845 constantes. */
-#define SYMBOLES_CAPACITE_MAX   ((unsigned int) (65535u / sizeof(EntreeSymbole)))
-#define CONSTANTES_CAPACITE_MAX ((unsigned int) (65535u / sizeof(EntreeConstante)))
+#define SYMBOLES_CAPACITE_MAX   LSE_SYMBOLES_MAX
+#define CONSTANTES_CAPACITE_MAX LSE_CONSTANTES_MAX
 #define CONSTANTES_SEUIL_PARTAGE 16      /* une chaîne plus longue est partagée (IMP-0107) */
 
 /* Résultats */

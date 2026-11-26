@@ -15,12 +15,18 @@
 #include "../interfaces/cible.h"
 LSE_NOROOT
 
+/* Avant la déclaration segment, qu'ORCA/C ne laisse pas suivre d'un
+   _Static_assert (Construction §6). */
+_Static_assert(!LSE_CIBLE_IIGS || (unsigned long) LSE_PILE_MAX * sizeof(ElementPile) <= 65535ul,
+               "pile d'evaluation de 64 Kio au plus");
+
 LSE_SEGMENT("interprete")
 
 #define PILE_CAPACITE_INITIALE 16
 /* IMP-0145 : en modèle small, un tableau obtenu par malloc ne dépasse pas 64 Kio
-   (manuel ORCA/C, memorymodel) : 9 362 éléments de 7 octets. */
-#define PILE_CAPACITE_MAX ((unsigned int) (65535u / sizeof(ElementPile)))
+   (manuel ORCA/C, memorymodel) : 9 362 éléments de 7 octets. Même plafond sur
+   les deux cibles (IMP-0286, L-11). */
+#define PILE_CAPACITE_MAX LSE_PILE_MAX
 
 void pile_initialiser(PileEvaluation *p)
 {

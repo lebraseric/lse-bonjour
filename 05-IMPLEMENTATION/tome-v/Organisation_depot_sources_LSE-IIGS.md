@@ -164,6 +164,8 @@ lse-iigs/
 │   │   │   ├── horloge_iigs.c
 │   │   │   └── memoire_iigs.c / memoire_iigs.h
 │   │   └── posix/                          (compilés par le compilateur de l'hôte)
+│   │       ├── fichiers_posix.c / fichiers_posix.h
+│   │       └── memoire_posix.c
 │   └── interfaces/
 │       ├── cible.h / cible_iigs.h / cible_posix.h   (IMP-0286)
 │       ├── interface_console.h
@@ -171,6 +173,7 @@ lse-iigs/
 │       ├── interface_memoire.h
 │       └── types_communs.h
 ├── build/                                  (Makefile, commandes iix compile / iix link — contenu détaillé : chapitre distinct du Tome V, consacré à la construction)
+│   └── posix/                              (Makefile de la cible POSIX, Construction §7 quater)
 ├── tests/
 │   ├── commun/                             (verif.h, macros de vérification, IMP-0192)
 │   ├── bouchons/                           (réalisations minimales d'interfaces non encore écrites, IMP-0192)

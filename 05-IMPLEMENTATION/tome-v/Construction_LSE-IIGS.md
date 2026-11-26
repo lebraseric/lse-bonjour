@@ -626,6 +626,19 @@ clean:
   - **`PERFO.po` est supprimée**, avec `scripts/creer_image_perfo.sh`. Les rubans de données `PRONO`, `FICH` et `FICH2`, perforés par `PERFO` et vérifiés par `02-HISTORIQUE/Reconstitution-PERFO-CHARG/essais/verifier.py`, passent sur `DURUY.po` (`scripts/creer_image_duruy.sh`, qui demande `build/LSE` à jour). Ils appellent `CHARG`, qui doit avoir été rangé auparavant depuis `LSE.po`.
   - Essai sous Golden Gate, le 2026-11-06 : les rubans `CHARG` et `PERFO` de `LSE.po`, lus dans une bibliothèque vierge, rangent les deux programmes (`TABLE DES FICHIERS`, `APPELER PERFO`, `LISTER`).
 
+## 7 quater. Construction de la cible POSIX
+
+La cible POSIX (IMP-0286) a son propre Makefile, `build/posix/Makefile`, qui ne touche pas à celui de l'Apple IIGS :
+- compilateur de l'hôte (`cc`), options `-std=c17 -pedantic -Wall -Wextra -Wconversion -Wsign-conversion -funsigned-char -O1 -g` (inventaire de portabilité, B-05, T-07) ; pour les suites, les avertissements de fonctions inutilisées et de champs non initialisés sont relâchés, les en-têtes communs des tests définissant des aides que chaque suite n'emploie pas toutes ;
+- objets dans `build/posix/obj/`, suites dans `build/posix/suites/`, bibliothèques d'essai dans `build/posix/essais/` ; seul le Makefile est suivi par git ;
+- `make tests`, lancé depuis `build/posix/`, construit le noyau (`src/noyau/`), la plateforme POSIX (`src/plateforme/posix/`), les bouchons et les suites, puis exécute les suites depuis `build/`, comme sous Golden Gate : le corpus est lu par `../tests/historiques/corpus/`, et `LSE_ESSAIS LSE_SEP "BIBTEST"` (`tests/commun/verif.h`) désigne `build/tests:BIBTEST` sous Golden Gate, `build/posix/essais/BIBTEST` sur l'hôte ;
+- les listes d'objets de chaque suite sont celles du Makefile de l'Apple IIGS, `memoire_iigs` et `fichiers_iigs` remplacés par `memoire_posix` et `fichiers_posix` ;
+- suites propres à l'Apple IIGS, non construites : `types_plateforme`, `plateforme_horloge`, `plateforme_pile` et les sondes.
+
+Sur l'hôte, une seule suite diffère dans ses attendus : `composants_moniteur` lit le ruban perforé tel quel (CR LF), là où Golden Gate relit tout LF d'un fichier TXT en CR.
+
+---
+
 ## 8. Récapitulatif
 
 | Identifiant | Sujet | Statut |

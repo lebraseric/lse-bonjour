@@ -25,6 +25,15 @@
 typedef double ReelLarge;
 #define LSE_REEL_LARGE_SANE 0
 
+/* Plafonds physiques des tables du noyau (IMP-0286, inventaire L-10, L-11) :
+   les mêmes sur les deux cibles, pour un même comportement (C 108, EX 03) et
+   des fichiers-programmes échangeables. Valeurs de l'Apple IIGS ;
+   les entrées ont ici une autre taille, sans conséquence. */
+#define LSE_SYMBOLES_MAX    6553u    /* IMP-0104 */
+#define LSE_CONSTANTES_MAX  21845u   /* IMP-0104 */
+#define LSE_PILE_MAX        9362u    /* IMP-0145 */
+#define LSE_CASES_MAX       13107u   /* IMP-0179 */
+
 /* T-08 : les réels sont rangés dans leur image native, petit-boutiste
    (IMP-0184) ; une cible gros-boutiste est exclue. */
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "cible petit-boutiste exigee");

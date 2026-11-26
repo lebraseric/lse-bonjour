@@ -68,8 +68,11 @@ typedef struct CadreActivation {
 #define CASE_LIBRE   0xFF                 /* état d'une case de la liste libre */
 #define CASE_AUCUNE  0xFFFFu
 /* IMP-0179 : en modèle small, un tableau obtenu par malloc ne dépasse pas 64 Kio
-   (manuel ORCA/C, memorymodel) : 13 107 cases de 5 octets. */
-#define CASES_MAX    ((unsigned int) (65535u / sizeof(EntreeEnvironnement)))
+   (manuel ORCA/C, memorymodel) : 13 107 cases de 5 octets. Même plafond sur
+   les deux cibles (IMP-0286, L-11). */
+#define CASES_MAX    LSE_CASES_MAX
+_Static_assert(!LSE_CIBLE_IIGS || (unsigned long) CASES_MAX * sizeof(EntreeEnvironnement) <= 65535ul,
+               "reserve de cases de 64 Kio au plus");
 
 static unsigned short *noms = NULL;       /* nom -> case (D1) */
 static unsigned int taille_noms = 0;
