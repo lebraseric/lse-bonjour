@@ -14,7 +14,7 @@
 #include <memory.h>
 #include <orca.h>
 #include "memoire_iigs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
 
 segment "objets";
 

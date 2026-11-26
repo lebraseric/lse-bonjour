@@ -6,14 +6,13 @@
    Tests: tests/composants/composants_symboles.c
    Spécification : RCI-M §6, §7 ; chapitre Compilateur §7. */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "symboles.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "rcim";
+LSE_SEGMENT("rcim")
 
 /* Vérifications à la compilation (RCI-M §6.2, §7 ; aucun bourrage, §2). */
 typedef char verif_taille_symbole[(sizeof(EntreeSymbole) == 10) ? 1 : -1];

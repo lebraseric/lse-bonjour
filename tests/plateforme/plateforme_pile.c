@@ -23,11 +23,11 @@
 #include "../../src/noyau/programme.h"
 #include "../../src/interfaces/types_communs.h"
 #include "../../src/interfaces/interface_fichiers.h"
-#include "../../src/interfaces/profil.h"   /* contrôle de pile, indispensable à la sonde */
+#include "../../src/interfaces/cible.h"   /* contrôle de pile, indispensable à la sonde */
 
 ConfigurationSession configuration_session = { PROFIL_MITRA15_V8, 0 };
 
-segment "suite";            /* le segment blanc dépasserait 64 Kio en profil dev */
+LSE_SEGMENT("suite")            /* le segment blanc dépasserait 64 Kio en profil dev */
 
 void bouchon_console(const char *const *lignes);
 

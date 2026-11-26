@@ -4,6 +4,8 @@
 
 **Statut :** arbitré le 2026-11-26 (§G) ; restent les essais de R-03, R-04 et R-05, à faire pendant l'étape 2 d'IMP-0286.
 
+**Réalisation :** étape 2a (C-01 à C-04, T-07, B-01) le 2026-11-26.
+
 **Méthode :** relevé par recherche textuelle sur l'état du commit `23c87fe` (branche `seconde-cible-posix`) ; lecture des passages trouvés ; rattachement de chaque limite à la décision IMP qui la fixe. Le noyau compte 14 243 lignes (`.c` et `.h` de `src/noyau/` et `src/interfaces/`).
 
 **Sources :**

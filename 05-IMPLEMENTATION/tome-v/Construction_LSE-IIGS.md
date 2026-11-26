@@ -80,6 +80,7 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
 - **Choix :** chaque fichier de `src/noyau/` et `src/plateforme/`, à l'exception de `plateforme/main.c`, porte `#pragma noroot` en tête (après les `#include`, avant la déclaration `segment` le cas échéant) — il ne produit alors qu'un fichier `.A`, pas de `.ROOT`.
 - **Alternatives envisagées :** laisser chaque fichier produire son `.ROOT` par défaut et simplement ne pas les lier — écarté : le manuel ORCA/C indique explicitement que `#pragma noroot` existe pour cet usage (« rendra le programme fini légèrement plus petit ») ; ignorer un mécanisme documenté au profit d'un contournement manuel irait à l'encontre du conditionnement §3 (« économie de mémoire et de stockage », priorité 7).
 - **Justification :** manuel ORCA/C chap. 13, directive `noroot`.
+- **Complément du 2026-11-26 (IMP-0286, inventaire de portabilité C-02) :** dans le noyau, les suites et les bouchons, la directive s'écrit `LSE_NOROOT`, juste après `#include "../interfaces/cible.h"` ; la macro vaut `_Pragma("noroot")` pour l'Apple IIGS (`cible_iigs.h`) et rien pour POSIX. Vérifié le 2026-11-26 : aucun `.root` n'est produit, et les objets sont identiques à l'octet à ceux de la directive. Les fichiers de `src/plateforme/`, propres à l'Apple IIGS, gardent `#pragma noroot`. De même, `segment "nom";` s'écrit `LSE_SEGMENT("nom")` dans le noyau et les suites (C-01).
 - **Impact mémoire :** favorable — évite la duplication du code d'initialisation.
 - **Impact disque :** exécutable et fichiers intermédiaires légèrement plus petits.
 - **Impact performances :** sans objet.
@@ -99,9 +100,9 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
   - bit 1 (valeur 2) — code de débogage source-level ; un programme contenant ce code plante s'il est exécuté depuis le shell texte ou le Finder sans débogueur source-level installé ; c'est ce bit qu'exige l'option `-g` de Golden Gate ;
   - bit 3 (valeur 8) — trace d'appels en cas d'erreur ; bit 5 (valeur 32) — détection de déréférencement de pointeur nul.
   `#pragma optimize` (même chapitre) active, bit à bit, les optimisations : bit 0 (code intermédiaire), bit 1 (judas du code 65816), bit 2 (registres), bit 3 (suppression de la réparation de pile), au-delà des optimisations non employées ici.
-- **Choix :** `src/interfaces/profil.h`, inclus directement ou indirectement par chaque module de `src/` (y compris `src/plateforme/`), sélectionne le profil par compilation conditionnelle :
+- **Choix :** `src/interfaces/cible_iigs.h`, inclus par `src/interfaces/cible.h` (IMP-0286), lui-même inclus par chaque module de `src/` (y compris `src/plateforme/`), sélectionne le profil par compilation conditionnelle :
   ```c
-  /* profil.h — sélection du profil de compilation (IMP-0143) */
+  /* cible_iigs.h — cible Apple IIGS, profils de compilation (IMP-0143) */
   #ifdef LSE_PROFIL_DEV
   #pragma debug 43   /* bits 0+1+3+5 : + débogage source-level (Golden Gate -g) */
   #else
@@ -109,7 +110,7 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
   #pragma optimize 7 /* bits 0+1+2 : code intermédiaire, judas 65816, registres */
   #endif
   ```
-  Le symbole `LSE_PROFIL_DEV` est défini depuis le Makefile via l'option compilateur `cc=-dLSE_PROFIL_DEV=1`, passée à `iix compile` uniquement lorsque `PROFIL=dev` (valeur par défaut du Makefile). Tout exécutable destiné à la cible ou à une livraison est construit avec `PROFIL=cible`. Les suites de tests passent dans les deux profils.
+  Le symbole `LSE_PROFIL_DEV` est défini depuis le Makefile via l'option compilateur `cc=-dLSE_PROFIL_DEV=1`, passée à `iix compile` uniquement lorsque `PROFIL=dev` (valeur par défaut du Makefile), dans le même mot que `-sc17compat`, qui désigne le mode de langage d'ORCA/C (`"cc=-dLSE_PROFIL_DEV=1 -sc17compat"`, `"cc=-sc17compat"` pour le profil `cible` ; ORCA/C refuse les parenthèses ; IMP-0286, inventaire C-04). Tout exécutable destiné à la cible ou à une livraison est construit avec `PROFIL=cible`. Les suites de tests passent dans les deux profils.
 - **Alternatives envisagées :**
   1. Le commutateur global `+D`/`-D` de `iix compile` — écarté : il ne contrôle que les bits 1 et 2 ensemble.
   2. Profil `cible` en `debug 41` sans optimisation — écarté : cinq fois plus lent que le choix retenu (boucle `FAIRE` vide : 19,3 ms par tour contre 4,2 ms ; mesures du 2026-10-25, `05-IMPLEMENTATION/audits/Mesures_performance_IIGS_2026-10-25.md`).
@@ -122,6 +123,7 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
 - **Impact historique :** neutre.
 - **Références normatives :** conditionnement §21, §27 ; manuel ORCA/C chap. 8, 13 ; documentation Golden Gate (Debugging).
 - **Statut :** retenu (révisé le 2026-10-25, choix d'Éric, variante R3).
+- **Complément du 2026-11-26 (IMP-0286, inventaire C-03) :** `profil.h` est remplacé par `cible.h` et `cible_iigs.h`, au même contenu. `ruban.c` et `taches.c`, qui n'incluaient pas `profil.h`, étaient compilés sans les réglages du profil ; ils les reçoivent désormais (vérifié : leurs objets sont ceux de l'ancien source compilé avec `debug 1` et `optimize 7` ; `LSE` passe de 251 215 à 250 535 octets en profil `cible`). Tous les autres objets du noyau et de la plateforme sont identiques à l'octet.
 
 **Défaut constaté du bit 5 (2026-10-23).** Sous `#pragma debug` avec le bit 5 (profil `dev`) (contrôle des pointeurs nuls), une incrémentation de pointeur écrite `p++` en instruction, y compris dans la clause d'avancement d'un `for`, provoque un arrêt (`BRK`) sous Golden Gate, même lorsque le pointeur n'est pas nul ; les formes `p = p + 1` et l'accès par indice `p[i]` fonctionnent. Règle de codage : dans `src/` et `tests/`, un parcours de tableau s'écrit par indice ; un pointeur n'est jamais incrémenté par `++` en instruction. L'incrémentation à l'intérieur d'une expression (`*p++`) n'a pas montré le défaut, mais n'est pas recherchée.
 
@@ -180,21 +182,21 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
 ```c
 /* contexte_exec.c — Environnement d'exécution (VM-2207)
    EXI: (à compléter)  VM: VM-2207  IV: (à compléter)
-   IMP: IMP-0136, IMP-0141, IMP-0142, IMP-0143 */
-#pragma noroot
+   IMP: IMP-0136, IMP-0141, IMP-0142, IMP-0143, IMP-0286 */
 
 #include "contexte_exec.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "contexte_exec";
+LSE_SEGMENT("contexte")
 
 /* ... */
 ```
 
 **Inclusions entre en-têtes.** ORCA/C résout un `#include "…"` relatif par rapport au répertoire courant de la compilation, y compris lorsqu'il figure dans un en-tête inclus (constaté le 2026-10-22). Tous les répertoires de compilation (`src/noyau`, `src/plateforme`, `tests/<niveau>`) sont à deux niveaux sous la racine du dépôt (IMP-0140) : dans un en-tête, une inclusion vers un autre en-tête du dépôt s'écrit donc `#include "../../src/<répertoire>/<fichier>.h"`, forme valable depuis chacun d'eux. Dans un fichier `.c` de `src/`, la forme courte ci-dessus (`"../interfaces/…"`, ou le nom seul pour un en-tête du même répertoire) reste valable, le fichier étant compilé depuis son propre répertoire.
 
-`plateforme/main.c` est le seul fichier sans `#pragma noroot` et sans déclaration `segment` (il reste dans le segment blanc, comme `moniteur.c`, `analyseur.c`, `erreurs.c` et `console_iigs.c`).
+`cible.h` doit précéder `LSE_NOROOT` et toute déclaration `LSE_SEGMENT`. `plateforme/main.c` est le seul fichier sans `#pragma noroot` et sans déclaration `segment` (il reste dans le segment blanc, comme `moniteur.c`, `analyseur.c`, `erreurs.c` et `console_iigs.c`).
 
 ---
 
@@ -218,10 +220,12 @@ KEEPTYPE  := EXE
 CFLAGS    := -P -I +T
 LFLAGS    := -P
 
+# Mode de langage d'ORCA/C désigné explicitement (IMP-0286, inventaire C-04) :
+# -sc17compat, dans le même mot que -d (ORCA/C refuse les parenthèses).
 ifeq ($(PROFIL),dev)
-PROFILFLAG := cc=-dLSE_PROFIL_DEV=1
+PROFILFLAG := "cc=-dLSE_PROFIL_DEV=1 -sc17compat"
 else
-PROFILFLAG :=
+PROFILFLAG := "cc=-sc17compat"
 endif
 
 # Sondes portées par l'image d'essai ESSAIS.po ; PERF ne mesure que le profil
@@ -627,7 +631,7 @@ clean:
 | IMP-0140 | Makefile orchestrant `iix compile`/`iix link` | retenu |
 | IMP-0141 | Noms `KEEP` identiques aux noms de fichiers source ; seul l'exécutable final respecte la contrainte GS/OS | retenu |
 | IMP-0142 | `#pragma noroot` sur tous les fichiers sauf celui contenant `main` | retenu |
-| IMP-0143 | Deux profils de compilation (`dev`/`cible`) via `cc=-dLSE_PROFIL_DEV` et `#pragma debug` | retenu |
+| IMP-0143 | Deux profils de compilation (`dev`/`cible`) via `cc=-dLSE_PROFIL_DEV` et `#pragma debug`, dans `cible_iigs.h` (IMP-0286) | retenu |
 | IMP-0192 | Suites de tests sous Golden Gate, bouchons dans `tests/bouchons/`, `make tests` | retenu |
 | IMP-0272 | Pile du 65816 de 16 Kio pour le programme `LSE` (`#pragma stacksize 16384` dans `main.c`) | retenu |
 
@@ -639,7 +643,7 @@ clean:
 conditionnement §5, §21, §27, §20.3
   → Organisation du dépôt : IMP-0135, IMP-0136, IMP-0137, IMP-0138 (limite explicite « construction »)
     → IMP-0140 à IMP-0143, IMP-0192, IMP-0272 (présent chapitre) ; IMP-0193 (Organisation du dépôt)
-      → CODE : build/Makefile, src/interfaces/profil.h, src/plateforme/main.c (IMP-0272), tests/commun/verif.h, tests/bouchons/
+      → CODE : build/Makefile, src/interfaces/cible.h, src/interfaces/cible_iigs.h, src/plateforme/main.c (IMP-0272), tests/commun/verif.h, tests/bouchons/
 ```
 
 ---

@@ -14,7 +14,9 @@
 #include "../../src/noyau/objets.h"
 #include "../../src/noyau/rcim.h"
 
-segment "suite";
+#include "../../src/interfaces/cible.h"
+
+LSE_SEGMENT("suite")
 
 ConfigurationSession configuration_session = { PROFIL_MITRA15_V8, 0 };
 

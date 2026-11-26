@@ -13,7 +13,7 @@
 
 #include <string.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/noyau/symboles.h"
 
 #define TXT(s) ((const unsigned char *) (s))

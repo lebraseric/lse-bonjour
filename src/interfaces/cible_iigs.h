@@ -1,0 +1,27 @@
+/* cible_iigs.h — cible Apple IIGS, ORCA/C 2.2.1
+   EXI: —  VM: —  IV: —
+   IMP: IMP-0286 (en-tête de cible, inventaire C-01 à C-03),
+        IMP-0143 (profils de compilation dev et cible)
+   Tests: Construction §11
+
+   N'est inclus que par cible.h. LSE_PROFIL_DEV est défini par build/Makefile
+   (cc=-dLSE_PROFIL_DEV=1) lorsque PROFIL=dev. Tout exécutable destiné à
+   l'Apple IIGS ou à une livraison est construit avec le profil `cible`. */
+
+#ifndef LSE_CIBLE_IIGS_H
+#define LSE_CIBLE_IIGS_H
+
+#ifdef LSE_PROFIL_DEV
+#pragma debug 43   /* bits 0+1+3+5 : + débogage source-level (Golden Gate -g) */
+#else
+#pragma debug 1    /* bit 0 : contrôle du débordement de pile */
+#pragma optimize 7 /* bits 0+1+2 : code intermédiaire, judas 65816, registres */
+#endif
+
+/* Extensions d'ORCA/C (bit 0 de #pragma extensions, mis par défaut) ;
+   vérifiées le 2026-11-26 : _Pragma("noroot") ne produit aucun .root, et un
+   segment désigné par la macro figure dans l'objet. */
+#define LSE_NOROOT        _Pragma("noroot")
+#define LSE_SEGMENT(nom)  segment nom;
+
+#endif

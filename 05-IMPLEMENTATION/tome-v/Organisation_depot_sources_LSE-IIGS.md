@@ -30,7 +30,7 @@ Le chapitre Architecture physique (§3.2) établit que chaque processeur du Tome
 - **Choix :** trois répertoires de premier niveau sous `src/` :
   1. **`src/noyau/`** — le cœur de la machine virtuelle : dialogue (logique, hors lecture/écriture physique), analyseur, programme courant, compilateur, interprète, contexte d'exécution, décompilateur, bibliothécaire (logique de conservation/restauration, hors accès disque), gestionnaire des erreurs, gestion des données (variables/tableaux/chaînes/nombres), gestionnaire d'objets (logique RCI-M et politique de compaction), fichiers-données et tâches (règles d'identité/portée). Aucun fichier de `noyau/` n'inclut directement `MEMORY.H`, `GSOS.H`, ni aucun en-tête ORCA spécifique GS/OS : tout accès système passe par une fonction déclarée dans `interfaces/`.
   2. **`src/plateforme/`** — réalisation Apple IIGS / ORCA/C des interfaces : console (lecture clavier, écriture console), accès GS/OS aux fichiers-programmes et fichiers-données, Memory Manager toolbox (réalisation de `HandleObjet`, cf. IMP-0132), point d'entrée `main`. C'est le seul répertoire autorisé à inclure `MEMORY.H` et les en-têtes GS/OS.
-  3. **`src/interfaces/`** — contrats partagés uniquement : prototypes des fonctions d'adaptation (`interface_console.h`, `interface_fichiers.h`, `interface_memoire.h`, `types_communs.h`). Aucune implémentation, aucun appel système.
+  3. **`src/interfaces/`** — contrats partagés uniquement : prototypes des fonctions d'adaptation (`interface_console.h`, `interface_fichiers.h`, `interface_memoire.h`, `types_communs.h`), et les en-têtes de cible (`cible.h`, commun, qui choisit `cible_iigs.h` ou `cible_posix.h` ; IMP-0286) : macros, réglages de compilation et gardes, sans code. Aucune implémentation, aucun appel système.
 - **Alternatives envisagées :**
   1. Un seul répertoire `src/` plat, discipline d'isolation maintenue par convention (commentaire d'en-tête, revue de code) plutôt que par la structure — écarté : ne rend pas l'isolation vérifiable structurellement, contrairement au principe déjà retenu pour la séparation des espaces mémoire (Architecture physique §1.3, « rend certains invariants vérifiables structurellement plutôt que par convention de programmation »).
   2. Isolation par compilation conditionnelle (`#ifdef` de plateforme) à l'intérieur des mêmes fichiers plutôt que par séparation de fichiers — écarté : la cible est unique (Apple IIGS/ORCA-C), une compilation conditionnelle n'a pas de second cas d'usage réel ici et rendrait ambigu le rattachement d'un fichier à un segment ORCA/C donné (IMP-0135 nomme les segments par fichier logique).
@@ -162,6 +162,7 @@ lse-iigs/
 │   │   ├── fichiers_iigs.c / fichiers_iigs.h
 │   │   └── memoire_iigs.c / memoire_iigs.h
 │   └── interfaces/
+│       ├── cible.h / cible_iigs.h / cible_posix.h   (IMP-0286)
 │       ├── interface_console.h
 │       ├── interface_fichiers.h
 │       ├── interface_memoire.h

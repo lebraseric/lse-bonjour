@@ -9,8 +9,6 @@
    Tests: tests/composants/composants_donnees.c
    Spécification : chapitre Donnees §2 à §6. Segment "donnees". */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
@@ -19,9 +17,10 @@
 #include "decompilateur.h"
 #include "rcim.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "donnees";
+LSE_SEGMENT("donnees")
 
 #define TETE_TABLEAU 6u          /* genre, dimensions, d1, d2 (IMP-0210) */
 #define ELEMENTS_MAX 65535ul

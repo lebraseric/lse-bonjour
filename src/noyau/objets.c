@@ -11,14 +11,13 @@
    Tests: tests/composants/composants_objets.c
    Spécification : Gestionnaire d'objets §5 à §11. */
 
-#pragma noroot
-
 #include <string.h>
 #include "objets.h"
 #include "../interfaces/interface_memoire.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "objets";
+LSE_SEGMENT("objets")
 
 typedef struct {
     unsigned int decalage;  /* occupé : décalage de l'objet dans le bloc ;

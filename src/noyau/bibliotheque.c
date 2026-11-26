@@ -8,8 +8,6 @@
    Tests: tests/composants/composants_bibliotheque.c
    Spécification : chapitre Bibliothécaire et fichiers §2, §3, §5. */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "bibliotheque.h"
@@ -20,9 +18,10 @@
 #include "objets.h"
 #include "../interfaces/types_communs.h"
 #include "../interfaces/interface_horloge.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "bibliothe";
+LSE_SEGMENT("bibliothe")
 
 #define RCIS_VERSION    1
 #define RCIS_TRANSIT    "TRANSIT"   /* nom provisoire de MODIFIER : 7 lettres, hors des noms L.S.E. */

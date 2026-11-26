@@ -9,14 +9,14 @@
 
 #include <string.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/interfaces/types_communs.h"
 #include "../../src/noyau/compilateur.h"
 #include "../../src/noyau/symboles.h"
 
 /* Code des suites hors du segment principal : celui-ci est limité à 64 Kio
    (modèle mémoire small), et le profil dev y ajoute le code de débogage. */
-segment "suite";
+LSE_SEGMENT("suite")
 
 
 static ResultatCompilation r;

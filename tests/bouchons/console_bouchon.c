@@ -6,14 +6,15 @@
    caractère 0x13 est validée par X-OFF (sans écho de fin), par 0x1B par ESC,
    par 0x11 par X-ON (lecteur de ruban) ; sinon par RETURN (écho « \r\n »). */
 
-#pragma noroot
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../../src/interfaces/interface_console.h"
 
-segment "suite";
+#include "../../src/interfaces/cible.h"
+LSE_NOROOT
+
+LSE_SEGMENT("suite")
 
 char         bouchon_affichage[2048];
 unsigned int bouchon_lg = 0;

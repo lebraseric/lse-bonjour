@@ -7,7 +7,7 @@
 
 #include <string.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/interfaces/types_communs.h"
 
 /* Instance propre à la suite (IMP-0196) : ORCA/C référence à l'édition de

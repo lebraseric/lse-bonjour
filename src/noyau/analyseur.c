@@ -8,11 +8,10 @@
    Spécification : chapitre Moniteur et console §3, §5. Segment principal
    (IMP-0227). */
 
-#pragma noroot
-
 #include "analyseur.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
 #define PROFILS_DEUX   0
 #define PROFIL_MITRA   1   /* MITRA 15 seulement */

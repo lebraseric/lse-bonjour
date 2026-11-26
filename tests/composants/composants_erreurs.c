@@ -7,7 +7,7 @@
 
 #include <string.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/noyau/erreurs.h"
 
 int main(void)

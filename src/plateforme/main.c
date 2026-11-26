@@ -25,7 +25,7 @@
 #include "fichiers_iigs.h"
 #include "../interfaces/interface_fichiers.h"
 #include "../interfaces/interface_console.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
 
 ConfigurationSession configuration_session = { PROFIL_T1600_F4, 0 };
 

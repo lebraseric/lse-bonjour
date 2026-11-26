@@ -18,15 +18,14 @@
    Jeu de caractères : la flèche d'affectation est restituée « _ » (95),
    l'exponentiation « ^ » (94). */
 
-#pragma noroot
-
 #include <string.h>
 #include "decompilateur.h"
 #include "symboles.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "decompil";
+LSE_SEGMENT("decompil")
 
 #define PILE_MAX 128   /* §4.2 : suffit à toute séquence valide de 255 octets */
 

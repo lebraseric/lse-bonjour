@@ -13,8 +13,6 @@
    Spécification : chapitre Interpréteur ; État d'exécution §7.2 ; fiche de
    codage RCI-M §2 à §7. Segments "interprete" et "interp_es" (IMP-0226). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
@@ -30,9 +28,10 @@
 #include "../interfaces/interface_console.h"
 #include "../interfaces/interface_horloge.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "interprete";
+LSE_SEGMENT("interprete")
 
 typedef struct {
     PileEvaluation      *p;
@@ -429,7 +428,7 @@ static NatureErreur fonction_chaine(Cycle *c, TagRCIM t, unsigned int k)
    sinon les 64 Kio d'un segment. Pile, arithmétique, relations, affectation
    et fonctions sur les chaînes restent dans "interprete" ; entrée-sortie,
    horloge, distribution des éléments et cycle sont dans "interp_es". */
-segment "interp_es";
+LSE_SEGMENT("interp_es")
 
 /* --- AFFICHER (IMP-0221) -------------------------------------------------- */
 

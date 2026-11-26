@@ -12,17 +12,16 @@
    Spécification : chapitre État d'exécution §3 bis, §5, §6, §7.1.
    Segment "contexte" (choix E3 du 2026-10-23, IMP-0197). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "contexte_exec.h"
 #include "programme.h"
 #include "symboles.h"
 #include "donnees.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "contexte";
+LSE_SEGMENT("contexte")
 
 /* --- structures (IMP-0146, IMP-0151, D1) ---------------------------------- */
 

@@ -8,8 +8,6 @@
    Spécification : chapitre Bibliothécaire et fichiers §7 quinquies ; INRDP75,
    5e partie, §4 ; LSE15 §9-3. Segment "codage". */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "codage.h"
@@ -17,9 +15,10 @@
 #include "programme.h"
 #include "decompilateur.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "codage";
+LSE_SEGMENT("codage")
 
 /* --- DECODER (IMP-0259, IMP-0260) -------------------------------------------- */
 

@@ -6,16 +6,15 @@
    Spécification : chapitre État d'exécution §4. Segment "interprete"
    (Organisation du dépôt §2.1, choix E3 du 2026-10-23). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "pile.h"
 #include "contexte_exec.h"
 #include "donnees.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "interprete";
+LSE_SEGMENT("interprete")
 
 #define PILE_CAPACITE_INITIALE 16
 /* IMP-0145 : en modèle small, un tableau obtenu par malloc ne dépasse pas 64 Kio

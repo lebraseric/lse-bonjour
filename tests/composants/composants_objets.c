@@ -14,7 +14,7 @@
 
 #include <string.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/noyau/objets.h"
 
 #define NB_MAX 256

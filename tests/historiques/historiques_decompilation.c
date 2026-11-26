@@ -21,7 +21,9 @@
 #include "../../src/noyau/decompilateur.h"
 #include "../../src/noyau/symboles.h"
 
-segment "suite";
+#include "../../src/interfaces/cible.h"
+
+LSE_SEGMENT("suite")
 
 ConfigurationSession configuration_session = { PROFIL_MITRA15_V8, 0 };
 

@@ -12,7 +12,7 @@
 #include <string.h>
 #include <float.h>
 #include "../commun/verif.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 #include "../../src/noyau/rcim.h"
 
 static unsigned char octets[RCIM_LONGUEUR_MAX_SEQUENCE];

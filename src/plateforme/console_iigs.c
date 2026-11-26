@@ -22,7 +22,7 @@
 #include <orca.h>
 #include "console_iigs.h"
 #include "../interfaces/interface_console.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
 
 #define CAR_CR    0x0D
 #define CAR_LF    0x0A

@@ -8,7 +8,7 @@
 
 #include "../../src/plateforme/console_iigs.h"
 #include "../../src/interfaces/interface_console.h"
-#include "../../src/interfaces/profil.h"
+#include "../../src/interfaces/cible.h"
 
 static void descendre(unsigned int n)
 {

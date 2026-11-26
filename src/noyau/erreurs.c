@@ -7,11 +7,10 @@
    FICHIER GÉNÉRÉ par scripts/generer_erreurs.py à partir du §7 : ne pas le
    modifier à la main. */
 
-#pragma noroot
-
 #include <string.h>
 #include "erreurs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
 typedef struct {
     char          classe;

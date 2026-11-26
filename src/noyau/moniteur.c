@@ -19,8 +19,6 @@
    Tests: tests/composants/composants_moniteur.c
    Spécification : chapitre Moniteur et console. Segment "moniteur" (IMP-0227). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "moniteur.h"
@@ -42,8 +40,10 @@
 #include "../interfaces/interface_horloge.h"
 #include "../interfaces/types_communs.h"
 
-segment "moniteur";
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
+
+LSE_SEGMENT("moniteur")
 
 /* État du programme (IMP-0232). */
 #define PROG_AUCUN     0

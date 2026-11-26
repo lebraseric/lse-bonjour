@@ -9,11 +9,12 @@
    Spécification : chapitre Gestionnaire des tâches et reprise. Segment
    "fichiers" (IMP-0269). */
 
-#pragma noroot
-
 #include "taches.h"
 
-segment "fichiers";
+#include "../interfaces/cible.h"
+LSE_NOROOT
+
+LSE_SEGMENT("fichiers")
 
 static unsigned char etat = TACHE_ABSENTE;
 static unsigned long nb_out = 0;

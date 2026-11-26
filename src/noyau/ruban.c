@@ -10,15 +10,16 @@
    Spécification : chapitre Bibliothécaire et fichiers §7 sexies. Segment
    "codage". */
 
-#pragma noroot
-
 #include <string.h>
 #include "ruban.h"
 #include "../interfaces/interface_fichiers.h"
 #include "../interfaces/interface_console.h"
 #include "../interfaces/types_communs.h"
 
-segment "codage";
+#include "../interfaces/cible.h"
+LSE_NOROOT
+
+LSE_SEGMENT("codage")
 
 #define CAR_NUL  0x00
 #define CAR_LF   0x0A

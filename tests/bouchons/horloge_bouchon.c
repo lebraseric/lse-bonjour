@@ -3,11 +3,12 @@
    Jamais lié dans LSE. Instant par défaut : celui de l'exemple de LSE15
    §4-4.2, 3 novembre 1972 à 13 h 3 mn 52 s. */
 
-#pragma noroot
-
 #include "../../src/interfaces/interface_horloge.h"
 
-segment "suite";
+#include "../../src/interfaces/cible.h"
+LSE_NOROOT
+
+LSE_SEGMENT("suite")
 
 static InstantHorloge courant = { 1972, 11, 3, 13, 3, 52 };
 

@@ -8,15 +8,14 @@
    Tests: tests/composants/composants_programme.c
    Spécification : chapitre Programme courant §2 à §6. */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "programme.h"
 #include "symboles.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "programme";
+LSE_SEGMENT("programme")
 
 static EntreeObjetCompile *lignes = NULL;          /* IMP-0204 : trié, sans doublon */
 static unsigned int nb_lignes = 0;

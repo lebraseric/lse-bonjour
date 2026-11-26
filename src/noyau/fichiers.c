@@ -10,16 +10,15 @@
    Spécification : chapitre Bibliothécaire et fichiers §4, §7 ter.
    Segment "fichiers" (IMP-0249). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include "fichiers.h"
 #include "bibliotheque.h"
 #include "../interfaces/interface_fichiers.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "fichiers";
+LSE_SEGMENT("fichiers")
 
 #define SECTEUR        256u
 #define ENTETE         16u

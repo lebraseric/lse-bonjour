@@ -16,7 +16,7 @@
 #include <gsos.h>
 #include <orca.h>
 #include "fichiers_iigs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
 
 segment "fichiers";
 

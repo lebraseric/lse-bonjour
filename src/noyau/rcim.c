@@ -11,13 +11,12 @@
    Tests: tests/representation/representation_rcim.c
    Spécification : RCI-M §4, §9 ; fiche de codage §2 à §7 bis. */
 
-#pragma noroot
-
 #include <string.h>
 #include "rcim.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "rcim";
+LSE_SEGMENT("rcim")
 
 /* --- outils internes --------------------------------------------------- */
 

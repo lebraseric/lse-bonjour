@@ -24,17 +24,16 @@
    l'exponentiation le caractère 94 (^), comme dans la restitution (fiche de
    codage RCI-M). */
 
-#pragma noroot
-
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
 #include "compilateur.h"
 #include "symboles.h"
 #include "../interfaces/types_communs.h"
-#include "../interfaces/profil.h"
+#include "../interfaces/cible.h"
+LSE_NOROOT
 
-segment "compilateur";
+LSE_SEGMENT("compilateur")
 
 #define CAR_AFFECTATION '_'
 #define CAR_PUISSANCE   '^'
@@ -978,7 +977,7 @@ static int ou_logique(Analyse *a)
    64 Kio d'un segment. Lexique, expressions et conditions restent dans
    "compilateur" ; les instructions et le point d'entrée sont dans
    "compil_ins". */
-segment "compil_ins";
+LSE_SEGMENT("compil_ins")
 
 /* Affectation : variable (indicée ou non) _ expression (V1, V13). */
 static int affectation(Analyse *a, unsigned int p, unsigned int lg)

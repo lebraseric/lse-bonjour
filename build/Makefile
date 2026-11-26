@@ -15,10 +15,12 @@ KEEPTYPE  := EXE
 CFLAGS    := -P -I +T
 LFLAGS    := -P
 
+# Mode de langage d'ORCA/C désigné explicitement (IMP-0286, inventaire C-04) :
+# -sc17compat, dans le même mot que -d (ORCA/C refuse les parenthèses).
 ifeq ($(PROFIL),dev)
-PROFILFLAG := cc=-dLSE_PROFIL_DEV=1
+PROFILFLAG := "cc=-dLSE_PROFIL_DEV=1 -sc17compat"
 else
-PROFILFLAG :=
+PROFILFLAG := "cc=-sc17compat"
 endif
 
 # Sondes portées par l'image d'essai ESSAIS.po ; PERF ne mesure que le profil

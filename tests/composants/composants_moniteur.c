@@ -21,7 +21,9 @@
 
 ConfigurationSession configuration_session = { PROFIL_MITRA15_V8, 0 };
 
-segment "suite";            /* le segment blanc dépasserait 64 Kio en profil dev */
+#include "../../src/interfaces/cible.h"
+
+LSE_SEGMENT("suite")            /* le segment blanc dépasserait 64 Kio en profil dev */
 
 extern char bouchon_affichage[];
 extern unsigned int bouchon_lg;
