@@ -1,4 +1,4 @@
-# Conditionnement — Implémentation physique du L.S.E. sur Apple IIGS / ORCA-C
+# Conditionnement — Implémentation physique du L.S.E. sur Apple IIGS / ORCA-C et systèmes POSIX
 
 ## 1. Objet
 
@@ -24,6 +24,18 @@ Le dépôt officiel de référence d'ORCA/C est :
 https://github.com/byteworksinc/ORCA-C
 
 Le dépôt décrit ORCA/C comme un compilateur C ANSI pour le 65816 avec bibliothèques Apple IIGS et contient notamment les sources du compilateur, les bibliothèques, les tests et les notes spécifiques à la version 2.2.1.
+
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Une seconde réalisation cible s'ajoute à la première : le L.S.E. sur un ordinateur moderne doté d'un système POSIX, nommée LSE-POSIX ; la réalisation Apple IIGS est nommée LSE-IIGS. Les deux réalisations sont construites depuis un même dépôt et partagent le même noyau. Windows est une cible ultérieure.
+
+La plateforme décrite ci-dessus est celle de LSE-IIGS. La plateforme cible de LSE-POSIX est :
+
+* ordinateur moderne, système macOS ou Linux ;
+* lancement depuis un shell POSIX, dans un terminal ;
+* application exclusivement textuelle, sans interface graphique ;
+* langage d'implémentation : C ;
+* compilateur : le compilateur C de l'hôte, en C17.
+
+LSE-POSIX réalise le L.S.E. normatif sans les contraintes propres à l'Apple IIGS, avec des limites propres à sa cible. Les sections suivantes précisent par amendement ce qui vaut pour LSE-POSIX ; une disposition qui n'est pas amendée vaut pour les deux réalisations.
 
 ## 2. Nature de la mission
 
@@ -103,6 +115,8 @@ Le stockage doit distinguer logiquement :
 
 Cette distinction est normative dans la reconstruction. Les Tomes II et III distinguent notamment les fichiers-données temporaires et permanents ainsi que leur portée.
 
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Les capacités de 4 Mio de mémoire vive et de 32 Mio de disque sont celles de LSE-IIGS. Les limites physiques de LSE-POSIX (tailles des tables, des piles, des fichiers) sont propres à sa cible et déclarées par son en-tête de cible ; les limites normatives ou historiques sont les mêmes pour les deux réalisations. Le noyau étant commun, les règles de sobriété du présent paragraphe et du §9 s'appliquent à lui quelle que soit la cible. La distinction logique des fichiers-programmes et des fichiers-données temporaires et permanents vaut pour les deux réalisations.
+
 ## 5. Contraintes d'exécution
 
 L'application :
@@ -119,6 +133,8 @@ L'application :
 Le dialogue utilisateur doit conserver le caractère conversationnel du L.S.E.
 
 Le moniteur constitue le point d'entrée logique du dialogue ; l'analyseur de commandes détermine ensuite la nature de la demande. Cette séparation est définie par le Tome III.
+
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Pour LSE-POSIX, l'application s'exécute dans un terminal et se lance depuis un shell POSIX ; elle n'emploie aucune interface graphique. Les autres dispositions du présent paragraphe valent pour les deux réalisations.
 
 ## 6. Contraintes de langage C
 
@@ -137,6 +153,8 @@ Le cœur de la machine virtuelle doit rester aussi indépendant que possible :
 * des conventions du shell ;
 * des appels système ;
 * des particularités du compilateur.
+
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Le noyau, commun aux deux réalisations, est écrit en C17, restreint au sous-ensemble accepté à la fois par ORCA/C 2.2.1 en mode `c17compat` et par le compilateur C de l'hôte en `-std=c17 -pedantic` ; la compatibilité réelle avec ORCA/C 2.2.1 y prime. Les extensions d'ORCA/C n'y figurent qu'à travers des macros propres à la cible. La couche d'adaptation de chaque réalisation (`src/plateforme/iigs/`, `src/plateforme/posix/`) emploie les services de son système et de son compilateur, et elle seule. Le cœur reste indépendant des deux plateformes, au sens de la liste ci-dessus.
 
 ## 7. Architecture physique
 
@@ -409,6 +427,8 @@ Les tests doivent être exécutables sur :
 
 Le résultat doit être comparé à la spécification, et non à une implémentation moderne quelconque.
 
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Les tests de LSE-IIGS s'exécutent sur l'Apple IIGS réel ou sur un émulateur ; ceux de LSE-POSIX, sur l'hôte. Les suites du noyau sont les mêmes pour les deux réalisations. Le résultat de chacune est comparé à la spécification : aucune ne sert de référence à l'autre, et un écart entre elles signale un défaut à analyser.
+
 ## 17. Discipline de développement
 
 Ne pas développer « en partant du compilateur ».
@@ -494,6 +514,8 @@ L'implémentation ne doit pas :
 * réinterpréter les commandes L.S.E. selon une syntaxe moderne ;
 * modifier une exigence EXI pour simplifier le code.
 
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** L'interdiction d'imposer macOS, Windows ou Unix porte sur LSE-IIGS et sur le noyau commun : ni l'un ni l'autre ne dépend d'un système moderne. LSE-POSIX s'ajoute à LSE-IIGS sans s'y substituer, et seule sa couche d'adaptation emploie les services d'un système POSIX. L'interdiction d'utiliser une bibliothèque moderne non disponible sur la cible s'entend, pour le noyau, des deux cibles à la fois : il n'emploie que ce qu'ORCA/C 2.2.1 fournit. Les autres interdictions valent pour les deux réalisations.
+
 ## 20. Livrables
 
 La réalisation doit produire au minimum :
@@ -510,6 +532,8 @@ La réalisation doit produire au minimum :
 10. la documentation de construction ;
 11. la documentation d'installation sur Apple IIGS ;
 12. la documentation de limitation de la première version.
+
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Les livrables 3, 4 et 11 portent sur LSE-IIGS. Pour LSE-POSIX s'y ajoutent les commandes de construction par le compilateur de l'hôte, la documentation d'installation sur un système POSIX et la documentation de ses limites propres.
 
 ## 21. Critère de conformité
 
@@ -600,6 +624,8 @@ Le dépôt officiel ORCA/C contient notamment les sources, les tests, les biblio
    * redirections si disponibles ;
    * conventions de retour.
 
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Pour LSE-POSIX, le niveau C comprend en outre la documentation de la plateforme POSIX : norme POSIX (terminal, fichiers, horloge), norme C17 et documentation du compilateur C de l'hôte. Elle a le même rang que la documentation Apple IIGS et ORCA/C et obéit à la même règle (§25).
+
 ### Niveau D — Outils de validation
 
 9. Documentation de l'émulateur Apple IIGS retenu.
@@ -674,6 +700,8 @@ Elle sert uniquement à répondre à la question :
 
 > « Comment réaliser physiquement sur Apple IIGS le comportement déjà spécifié ? »
 
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** La même règle vaut pour la documentation de la plateforme POSIX, qui répond uniquement à la question : « Comment réaliser physiquement sur un système POSIX le comportement déjà spécifié ? »
+
 ## 26. Règle concernant ORCA/C
 
 ORCA/C est un moyen d'implémentation, pas une référence normative du L.S.E.
@@ -724,5 +752,7 @@ La priorité est de construire une machine L.S.E. fidèle et vérifiable.
 * mécanismes de conservation et de reprise lorsque applicables.
 
 L'implémentation doit rester reconnaissable comme la réalisation physique de la machine reconstruite, et non comme une nouvelle implémentation moderne du langage.
+
+**Amendement du 2026-11-26 (arbitrage d'Éric, IMP-0286).** Le même environnement est attendu sur un système POSIX (LSE-POSIX), dans un terminal, avec les mêmes fonctions, dans les limites propres à sa cible, et reconnaissable au même titre comme la réalisation physique de la machine reconstruite.
 
 # Fin du conditionnement

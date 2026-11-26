@@ -5,7 +5,7 @@
 **Plateforme cible :** Apple IIGS / 65816 / 4 Mio RAM / 32 Mio disque
 **Environnement système :** GS/OS, lancement depuis le shell ORCA
 **Compilateur cible :** ORCA/C 2.2.1
-**Statut du document :** chapitre du Tome V (spécification détaillée complète de l'implémentation), niveau `05-IMPLEMENTATION/decisions/`
+**Statut du document :** chapitre du Tome V (spécification détaillée complète de l'implémentation), niveau `05-IMPLEMENTATION/decisions/` ; §3 bis (seconde cible POSIX, IMP-0286) retenu le 2026-11-26
 **Portée :** organisation physique générale de l'implémentation — découpage en un exécutable unique, réalisation physique des processeurs du Tome III, gestion logique des tâches en configuration mono-utilisateur, modèle mémoire et segmentation ORCA/C, stratégie d'allocation mémoire. Ce chapitre ne couvre pas le format physique de la représentation compilée (RCI-M, chapitre distinct, déjà finalisé) ni la représentation physique de l'état d'exécution (pile d'évaluation, cadres d'activation — chapitre distinct, non encore rédigé).
 **Rang normatif :** subordonné au Catalogue des exigences, au Tome III (notamment VM-2201 à VM-2210, §3.11, §4 « Les espaces mémoire ») et au Tome IV. Aucune disposition du présent chapitre ne peut contredire ces sources. Il est complémentaire du chapitre RCI-M : RCI-M définit le format physique de la représentation compilée ; le présent chapitre définit l'organisation physique qui héberge cette représentation et les autres composants de la machine virtuelle.
 **Place dans le Tome V :** ce chapitre précède logiquement RCI-M dans un plan de lecture (il fixe le cadre — exécutable, segments, mémoire — dans lequel RCI-M s'inscrit), mais les deux chapitres ont été rédigés dans l'ordre inverse et sont conçus pour être lus indépendamment. La numérotation `IMP-*` du présent chapitre poursuit celle de RCI-M (dernier identifiant utilisé : IMP-0128) à partir d'**IMP-0129**, afin de conserver un espace de décisions d'implémentation unique pour tout le Tome V.
@@ -90,6 +90,40 @@ INRDP75 §3-3 et le Tome III (VM-2201 à VM-2210) décrivent les « processeurs 
 ### 3.2 Conséquence sur le plan de fichiers source
 
 Chaque processeur du Tome III (colonne « Architecture logique », §7 du conditionnement) correspond à une ou plusieurs unités de compilation C, regroupées ou réparties selon les besoins de réalisation, sans que cela modifie les responsabilités logiques (conditionnement §7, tolérance explicite). Le plan de segmentation (§5) précise la correspondance retenue entre ces unités et les segments ORCA/C.
+
+---
+
+## 3 bis. Deux cibles, un seul noyau
+
+Le conditionnement (§6) demande que le cœur de la machine reste indépendant du système de fichiers, du terminal, du shell, des appels système et des particularités du compilateur, les dépendances au système étant isolées derrière une couche d'adaptation. La présente section en tire une seconde réalisation : le L.S.E. sur un ordinateur moderne, construit depuis la même base de code que l'Apple IIGS.
+
+**IMP-0286** — *Seconde cible : systèmes POSIX, sur le même noyau*
+- Sujet : réaliser le L.S.E. sur un ordinateur moderne (macOS, Linux) en partageant le code de la réalisation Apple IIGS, sans rien retirer à celle-ci. Demande d'Éric du 2026-11-26.
+- Choix :
+  - **Deux cibles, un dépôt.** La cible Apple IIGS, nommée LSE-IIGS, et la cible POSIX, nommée LSE-POSIX, sont construites depuis un même dépôt, renommé `lse-bonjour`. Windows est une cible ultérieure, hors de la présente décision.
+  - **Noyau commun.** `src/noyau/` est unique et compilé sans modification pour les deux cibles. Il n'emploie aucune extension d'un compilateur ni aucun service d'un système, sinon à travers les interfaces de `src/interfaces/` et les macros d'un en-tête de cible.
+  - **Plateformes.** Les réalisations des interfaces sont rangées par cible : `src/plateforme/iigs/` (console, fichiers, horloge, mémoire, `main.c` de l'Apple IIGS) et `src/plateforme/posix/`. Ce que `main.c` a de commun aux deux cibles (options de lancement) est fixé à l'étape de la couche de plateforme POSIX.
+  - **Comportement.** LSE-POSIX réalise le L.S.E. normatif et les trois profils (`LSE F4`, `-T1600`, `-MITRA15`), sans les contraintes propres à l'Apple IIGS. Chaque limite du noyau est classée : limite normative ou historique, identique sur les deux cibles ; ou limite physique, propre à chaque cible et déclarée par son en-tête de cible, jamais écrite en dur dans le noyau. Le classement est établi par un inventaire écrit, arbitré point par point avant toute modification du code.
+  - **Langage.** Le noyau est écrit en C17, restreint au sous-ensemble commun aux deux compilateurs : ORCA/C 2.2.1 en mode `c17compat`, désigné explicitement par l'option `-s c17compat` ; le compilateur C de l'hôte en `-std=c17 -pedantic`. En sont exclus les tableaux de taille variable, les nombres complexes, les opérations atomiques, les fils d'exécution, les caractères larges et les fonctions de bibliothèque qu'ORCA/C ne fournit pas (notes de version d'ORCA/C 2.2.1). `<stdint.h>`, `_Static_assert` et `long long` sont admis.
+  - **Extensions d'ORCA/C.** `segment`, `#pragma noroot`, `#pragma debug` et `#pragma optimize` ne figurent dans le noyau qu'à travers des macros définies par l'en-tête de la cible Apple IIGS ; elles sont vides pour la cible POSIX.
+  - **Tailles.** Toute grandeur dont la largeur importe (champs de RCI-M et de RCI-S, mots d'un format réel, compteurs dont le rebouclage est employé) est déclarée par un type de `<stdint.h>`. Le noyau ne suppose ni un `int` de 16 bits ni un `int` de 32 bits. Les tailles et l'ordre des octets dont il dépend sont vérifiés à la compilation par `_Static_assert`.
+  - **Réels.** Le noyau ne dépend ni du format de `long double`, ni de la méthode d'évaluation des expressions flottantes (`FLT_EVAL_METHOD`). Un réel franchit une interface du noyau par adresse (`const float *` en entrée, `float *` en sortie), jamais par valeur. Les quatre opérations et l'arrondi à 23 bits (IMP-0216, IMP-0244, IMP-0280) donnent, bit à bit, le même résultat sur les deux cibles ; une suite de tests le vérifie. Les fonctions mathématiques (puissance, fonctions élémentaires) relèvent de l'inventaire, qui fixe si un écart sur le dernier bit entre SANE et la bibliothèque de l'hôte est admis.
+  - **Construction et tests.** La cible Apple IIGS est construite par ORCA/C et ses suites sont exécutées sous Golden Gate (IMP-0192). La cible POSIX est construite par le compilateur de l'hôte, avec son propre Makefile. Les mêmes suites, avec les mêmes bouchons, sont compilées pour les deux cibles ; une suite du noyau qui passe sur une cible passe sur l'autre.
+  - **Ordre des travaux.** (1) Inventaire des constructions non portables et des limites. (2) Noyau rendu portable sans changement du comportement sur l'Apple IIGS : toutes les suites, les deux vérificateurs d'exécutions et la sonde `PERF` passés avant et après, profils `dev` et `cible`. (3) Suites compilées en natif, avec les bouchons. (4) Couche de plateforme POSIX : console, fichiers, horloge, mémoire.
+- Alternatives envisagées :
+  1. Un projet distinct, partant d'une copie du noyau — écartée : deux noyaux divergent ; la spécification, le registre des IMP, la matrice de traçabilité et le corpus privé superposé seraient dupliqués ou à synchroniser.
+  2. Le noyau en bibliothèque partagée entre deux dépôts (sous-module) — écartée : charge disproportionnée pour un seul développeur, la spécification restant à synchroniser.
+  3. C89 comme langage commun — écartée : ORCA/C 2.2.1 compile déjà le dépôt en mode `c17compat`, et `<stdint.h>` et `_Static_assert` règlent les hypothèses de taille que C89 laisse implicites.
+  4. Effacer le bit 1 de `#pragma extensions`, pour que les paramètres `float` gardent leur format — écartée : la bibliothèque d'ORCA/C reçoit ses paramètres réels au format étendu (notes de version d'ORCA/C 2.2.1, « Library Updates ») et `math.h` ne protège pas ses déclarations ; le réglage devrait être identique dans toutes les unités de compilation ; il resterait propre à ORCA/C.
+  5. Reproduire exactement l'Apple IIGS sur la cible POSIX (mêmes plafonds, mêmes segments) — écartée par Éric le 2026-11-26.
+  6. Viser Windows dès la première version — reportée par Éric le 2026-11-26.
+- Justification : choix d'Éric du 2026-11-26 ; conditionnement §6 (cœur indépendant du système et du compilateur) et §26 (ORCA/C est un moyen d'implémentation, non une référence du L.S.E.). La cible POSIX s'ajoute à l'Apple IIGS sans s'y substituer : elle n'impose aucun système à la réalisation Apple IIGS (conditionnement §19).
+- Impact mémoire : sur l'Apple IIGS, nul ou favorable (un réel passé par adresse occupe 4 octets de pile au lieu des 10 du format étendu). Sur la cible POSIX, limites physiques propres à la cible, fixées par l'inventaire.
+- Impact disque : sur l'Apple IIGS, quelques centaines d'octets au plus dans `LSE`, mesurés à l'étape (2).
+- Impact performances : sur l'Apple IIGS, un réel passé par adresse supprime deux conversions de format par appel concerné ; mesuré par `PERF` avant et après l'étape (2) ; toute régression est soumise à arbitrage.
+- Impact historique : neutre ; le comportement L.S.E. est le même sur les deux cibles pour tout ce qui est normatif ou historique, seules les limites physiques diffèrent.
+- Références normatives : conditionnement §6, §19, §26 ; IMP-0129, IMP-0131, IMP-0135, IMP-0136, IMP-0140, IMP-0143, IMP-0184, IMP-0192, IMP-0216, IMP-0244, IMP-0280 ; notes de version d'ORCA/C 2.2.1 (« C Standard Selection », « #pragma extensions », évaluation des expressions flottantes, « Library Updates »).
+- Statut : retenu (Éric, 2026-11-26).
 
 ---
 
@@ -252,6 +286,7 @@ Or `malloc`/`free` sur Apple IIGS, tels que documentés par le manuel ORCA/C (ch
 | IMP-0133 | Aucune réservation mémoire globale au démarrage | retenu |
 | IMP-0134 | Aucun budget figé ; l'échec d'allocation fait foi ; `RealFreeMem` indicatif ; mesure sur cible par `SONDE` | retenu, mesuré sur l'Apple IIGS le 2026-10-29 |
 | IMP-0135 | Segments statiques nommés par processeur, aucun segment dynamique en v1 | retenu, à réévaluer selon mesure |
+| IMP-0286 | Seconde cible POSIX (LSE-POSIX) sur le même noyau, dépôt `lse-bonjour` ; noyau en C17 commun à ORCA/C et à l'hôte ; réels passés par adresse ; limites classées normatives ou physiques (§3 bis) | retenu |
 
 ---
 
