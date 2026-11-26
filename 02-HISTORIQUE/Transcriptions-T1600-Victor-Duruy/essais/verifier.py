@@ -14,6 +14,15 @@
 # Les ecarts connus sont consignes dans ECARTS ; tout autre ecart fait echouer.
 import os, re, shutil, subprocess, sys
 
+def lanceur(rep):
+    """Commande qui lance LSE : directement pour un exécutable de l'hôte
+    (LSE-POSIX, Mach-O ou ELF ; IMP-0286), par Golden Gate (iix) sinon."""
+    with open(os.path.join(rep, 'LSE'), 'rb') as f:
+        tete = f.read(4)
+    natif = tete in (b'\x7fELF', b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xca\xfe\xba\xbe')
+    return ['./LSE'] if natif else ['iix', './LSE']
+
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 HAUT = os.path.dirname(ICI)
 X = b'\x13'
@@ -35,7 +44,7 @@ ECARTS = {
 
 def lancer(rep, entree):
     entree = b'\n' + entree                # LSE F4 demande la date : RETURN (IMP-0279)
-    p = subprocess.run(['iix', './LSE', '-BIB', 'BIB'], cwd=rep, input=entree,
+    p = subprocess.run(lanceur(rep) + ['-BIB', 'BIB'], cwd=rep, input=entree,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
     return bytes(c for c in p.stdout if c not in (0, 7)).decode('latin1')
 

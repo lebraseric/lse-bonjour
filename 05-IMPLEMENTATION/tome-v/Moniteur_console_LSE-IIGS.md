@@ -508,6 +508,28 @@ Le Tome III fixe les responsabilités : l'environnement conversationnel reçoit 
 
 ---
 
+## 9 sexies. Console et lancement de LSE-POSIX
+
+**IMP-0287** — *LSE-POSIX : console d'un terminal ou d'un tube, horloge, options de lancement*
+- Sujet : réaliser sur un système POSIX (IMP-0286) la console, l'horloge et le programme principal, avec le même comportement que sur l'Apple IIGS. Points P1 à P7 de l'étape 4, retenus par Éric le 2026-11-26.
+- Choix :
+  - **Deux modes de console (P1).** Si l'entrée et la sortie sont un terminal, il passe en mode brut (termios : ni mode canonique, ni écho, ni contrôle de flux, ni traduction de CR ; sortie sans traitement), et LSE fait l'écho, comme avec le pilote `.CONSOLE` (IMP-0240). Sinon (tube, fichier), la console passe par stdio, comme le repli de Golden Gate : ni écho, une fin de ligne vaut RETURN, la fin de l'entrée vaut AU REVOIR implicite, et l'interligne s'écrit LF. Les vérificateurs d'exécutions rejouent ainsi leurs sessions contre LSE-POSIX à l'octet près.
+  - **Touches (P2).** Ctrl-S et Ctrl-Q parviennent à LSE comme X-OFF et X-ON ; RETURN vaut CR ; ESC est consultée pendant l'exécution, sans attente (`poll`), la frappe d'avance étant gardée et abandonnée à ESC (IMP-0239). DELETE (`$7F`) est RUB-OUT : sous `LSE F4`, il termine la saisie comme X-OFF (IMP-0238), y compris la touche d'effacement d'un clavier de Mac, qui l'envoie ; sous `-T1600` et `-MITRA15`, il est ignoré. Ctrl-C est une sortie de secours : le terminal est rendu, puis le programme s'arrête (code 130) ; Ctrl-Z et Ctrl-\ sont sans effet. Un octet de `$80` à `$FF` frappé au clavier (UTF-8) est ignoré, comme toute touche hors de `$20` à `$7E`.
+  - **Flèches (P3).** Au terminal, `_` s'affiche `←` et `^` s'affiche `↑` (UTF-8), comme sur l'écran de l'Apple IIGS (IMP-0281) ; en mode tube et dans les fichiers, les octets restent `_` et `^`.
+  - **Bibliothèque par défaut (P4).** `~/LSE` (`$HOME/LSE`), comme `@:LSE` sur l'Apple IIGS (IMP-0245) ; `-BIB` en désigne une autre.
+  - **Options (P5).** `-F4`, `-T1600`, `-MITRA15`, `-LIBELLES`, `-BIB`, `-UNITE`, `-RUBAN`, `-ID`, `-TEMP` ont le sens qu'elles ont sur l'Apple IIGS. `-TTY` déclare la console comme une télétype (IMP-0284), sans port série : la télétype est le terminal où LSE est lancé (asr33emu relié par un pseudo-terminal). `-SERIE` est refusée (`OPTION INCORRECTE`) : la console est déjà le terminal.
+  - **Programme, bannière, version (P6).** Le programme s'appelle `lse` (`build/posix/lse`). Au terminal seulement, il écrit `LSE-POSIX` et la version, suivis d'une ligne blanche (IMP-0285). La version est commune aux deux réalisations, définie une fois dans `src/interfaces/version.h` (1.3).
+  - **Secteurs libres (P7).** Comptés par `statvfs` sur le système de fichiers de la bibliothèque en mode terminal ; 0 en mode tube, comme sous Golden Gate (IMP-0257).
+  - **Horloge.** `time()` et `localtime_r()`, avec `horloge_fixer` comme sur l'Apple IIGS (IMP-0223, IMP-0279).
+- Alternatives envisagées : bibliothèque `./LSE` (dépend du répertoire de lancement) ou `~/.local/share/lse` (cachée) — écartées (P4) ; `-SERIE` sur un périphérique série de l'hôte — écartée (P5) ; DELETE comme touche d'effacement sous F4 — écartée : contraire à IMP-0238 et aux sorties de Victor Duruy (P2).
+- Justification : choix d'Éric du 2026-11-26 (P1 à P7) ; IMP-0286.
+- Impact mémoire : nul. Impact disque : `lse`, environ 250 Ko. Impact performances : une consultation `poll` par appel de `console_interruption`.
+- Impact historique : neutre ; le comportement de LSE est celui de l'Apple IIGS.
+- Références normatives : IMP-0220, IMP-0223, IMP-0238 à IMP-0240, IMP-0245, IMP-0257, IMP-0279, IMP-0281, IMP-0284 à IMP-0286.
+- Statut : retenu (Éric, 2026-11-26) ; réalisé le 2026-11-26 (`src/plateforme/posix/`) : les deux vérificateurs d'exécutions passent contre `lse` en mode tube ; mode terminal essayé par un pseudo-terminal (écho, `←`, ESC, Ctrl-C).
+
+---
+
 ## 10. Tests (étape 6b)
 
 Suites réalisées le 2026-10-24, avec le bouchon de console (une réponse se termine par X-OFF, RETURN ou ESC) et le bouchon d'horloge, profils `dev` et `cible` :
@@ -562,6 +584,7 @@ Essais d'Éric sur LSE 8086 version IV, le 2026-10-24, et arbitrages du même jo
 | IMP-0283 | Option `-SERIE` : console sur le port modem, pilote engendré du slot 2 trouvé par `DInfo` et ouvert par `OpenGS` ; octets tels quels ; ESC par le bit 5 du mot d'état, une interrogation sur seize ; structure `Voie` ; touche du IIGS jetée en fin de session (`$C010`) | retenu ; vérifié sur l'Apple IIGS |
 | IMP-0284 | Option `-TTY` : console télétype ; X-ON avant chaque demande d'entrée (T1600, ou MITRA 15 sous RUBAN) ; PERFORER : DC2, 20 nuls, lignes `CR LF texte X-OFF`, 20 nuls, DC4 ; `EQC(17)` à `EQC(21)` sur la ligne ; fichier-ruban jamais employé | retenu |
 | IMP-0285 | Bannière `LSE-IIGS 1.2` à l'écran de l'Apple IIGS au lancement (macro `LSE_VERSION`), suivie d'une ligne blanche sur l'écran-console ; jamais au terminal ; pas sous Golden Gate | retenu ; vérifié sur l'Apple IIGS |
+| IMP-0287 | LSE-POSIX : console en mode terminal (termios brut) ou tube (comme stdio sous Golden Gate) ; touches, flèches, `~/LSE`, options (sans `-SERIE`), `lse`, bannière et version communes, secteurs libres en mode terminal | retenu ; réalisé |
 | IMP-0279 | Démarrage de `LSE F4` : `LSE F4`, `DATE HEURES MINUTES :`, `EN LIGNE....` ; heure sans retour à zéro ; `00/00/00` : champ date vide | retenu |
 | IMP-0266 | Bannières : `LSE-MI15  CONSOLE NO.01` et AU REVOIR à l'heure seule (MITRA 15) ; date et heure (T1600) ; sous `LSE F4`, `CONSOLE NO. 01.`, `LSE F4`, `RUB-OUT REMPLACE CTRL X-OFF`, `VOUS ETES SOUS ID c` et cinq lignes blanches, après BONJOUR et AU REVOIR | retenu |
 | IMP-0267 | Éditeur de ligne `[n]X[p]/groupe/remplacement`, ligne refusée ou listée, deux profils | retenu |

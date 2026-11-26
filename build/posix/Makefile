@@ -28,7 +28,13 @@ NOYAU   := analyseur bibliotheque codage compilateur contexte_exec decompilateur
 
 .PHONY: all noyau tests clean confrontation
 
-all: tests
+all: lse tests
+
+# Le programme LSE-POSIX (IMP-0286, étape 4) : noyau et plateforme POSIX.
+PLATEFORME := console_posix fichiers_posix horloge_posix memoire_posix main
+
+lse: $(addprefix $(OBJ)/,$(addsuffix .o,$(NOYAU) $(PLATEFORME)))
+	$(CC) $^ $(LDLIBS) -o $@
 
 # Confrontation du calcul réel avec l'Apple IIGS (IMP-0286, inventaire R-03 à
 # R-06) : « make confrontation » écrit build/posix/HOTE.OUT, à comparer à la

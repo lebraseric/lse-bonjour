@@ -32,8 +32,9 @@
    15 caractères au plus (plateforme_fichier_lister) et le zéro final. */
 #define MARGE_CHEMIN 29
 
-/* Bibliothèque par défaut : provisoire, fixée à l'étape 4 d'IMP-0286. */
-static char prefixe[LONGUEUR_CHEMIN] = "LSE";
+/* Bibliothèque par défaut : ~/LSE, le répertoire LSE du dossier personnel,
+   comme @:LSE sur l'Apple IIGS (IMP-0245 ; IMP-0286, étape 4, point P4). */
+static char prefixe[LONGUEUR_CHEMIN] = "";
 static char unite[LONGUEUR_CHEMIN] = "";
 static char ruban[LONGUEUR_CHEMIN] = "";     /* vide : RUBAN dans la bibliothèque */
 static const char *const sous_repertoire[8] = { "", "PROGRAMMES", "DONNEES", "TEMPORAIRES",
@@ -80,7 +81,12 @@ int plateforme_bibliotheque_ouvrir(const char *chemin)
     struct stat st;
     EspaceFichier e;
 
-    if (chemin != NULL) {
+    if (chemin == NULL && prefixe[0] == '\0') {
+        chemin = getenv("HOME");
+        if (chemin == NULL || strlen(chemin) + 4 + MARGE_CHEMIN > LONGUEUR_CHEMIN) chemin = ".";
+        strcpy(prefixe, chemin);
+        strcat(prefixe, "/LSE");
+    } else if (chemin != NULL) {
         if (strlen(chemin) + MARGE_CHEMIN > LONGUEUR_CHEMIN) { disponible = 0; return PLAT_ERREUR; }
         strcpy(prefixe, chemin);
     }

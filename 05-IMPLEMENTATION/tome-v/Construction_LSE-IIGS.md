@@ -633,7 +633,8 @@ La cible POSIX (IMP-0286) a son propre Makefile, `build/posix/Makefile`, qui ne 
 - objets dans `build/posix/obj/`, suites dans `build/posix/suites/`, bibliothèques d'essai dans `build/posix/essais/` ; seul le Makefile est suivi par git ;
 - `make tests`, lancé depuis `build/posix/`, construit le noyau (`src/noyau/`), la plateforme POSIX (`src/plateforme/posix/`), les bouchons et les suites, puis exécute les suites depuis `build/`, comme sous Golden Gate : le corpus est lu par `../tests/historiques/corpus/`, et `LSE_ESSAIS LSE_SEP "BIBTEST"` (`tests/commun/verif.h`) désigne `build/tests:BIBTEST` sous Golden Gate, `build/posix/essais/BIBTEST` sur l'hôte ;
 - les listes d'objets de chaque suite sont celles du Makefile de l'Apple IIGS, `memoire_iigs` et `fichiers_iigs` remplacés par `memoire_posix` et `fichiers_posix` ;
-- suites propres à l'Apple IIGS, non construites : `types_plateforme`, `plateforme_horloge`, `plateforme_pile` et les sondes.
+- suites propres à l'Apple IIGS, non construites : `types_plateforme`, `plateforme_horloge`, `plateforme_pile` et les sondes ;
+- `make lse` (compris dans `make`) construit le programme `build/posix/lse` : noyau et plateforme POSIX (`console_posix`, `fichiers_posix`, `horloge_posix`, `memoire_posix`, `main` ; Moniteur et console IMP-0287) ; `make confrontation` écrit `build/posix/HOTE.OUT` (sonde de confrontation du calcul réel).
 
 Sur l'hôte, une seule suite diffère dans ses attendus : `composants_moniteur` lit le ruban perforé tel quel (CR LF), là où Golden Gate relit tout LF d'un fichier TXT en CR.
 

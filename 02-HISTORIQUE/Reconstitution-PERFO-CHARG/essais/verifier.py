@@ -11,6 +11,15 @@
 # avant la comparaison, comme la teletype ne les imprimait pas.
 import os, re, shutil, subprocess, sys, difflib
 
+def lanceur(rep):
+    """Commande qui lance LSE : directement pour un exécutable de l'hôte
+    (LSE-POSIX, Mach-O ou ELF ; IMP-0286), par Golden Gate (iix) sinon."""
+    with open(os.path.join(rep, 'LSE'), 'rb') as f:
+        tete = f.read(4)
+    natif = tete in (b'\x7fELF', b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xca\xfe\xba\xbe')
+    return ['./LSE'] if natif else ['iix', './LSE']
+
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 HAUT = os.path.dirname(ICI)
 X = b'\x13'
@@ -22,7 +31,7 @@ MITRA = ['-MITRA15', '-ID', '1']
 def lancer(rep, entree, args):
     if '-MITRA15' not in args:
         entree = b'\n' + entree            # LSE F4 demande la date : RETURN (IMP-0279)
-    p = subprocess.run(['iix', './LSE'] + args, cwd=rep, input=entree,
+    p = subprocess.run(lanceur(rep) + args, cwd=rep, input=entree,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
     return p.stdout
 

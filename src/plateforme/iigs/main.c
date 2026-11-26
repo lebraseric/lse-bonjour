@@ -26,11 +26,11 @@
 #include "../interfaces/interface_fichiers.h"
 #include "../interfaces/interface_console.h"
 #include "../interfaces/cible.h"
+#include "../interfaces/version.h"
 
 ConfigurationSession configuration_session = { PROFIL_T1600_F4, 0 };
 
-/* Version du logiciel (IMP-0285), reprise par le README et le manuel. */
-#define LSE_VERSION "1.2"
+/* Bannière (IMP-0285) ; version commune aux deux réalisations (version.h). */
 #define BANNIERE    "LSE-IIGS " LSE_VERSION
 
 /* Nombre décimal de min à max ; 0 si l'argument n'en est pas un (IMP-0253, IMP-0268). */

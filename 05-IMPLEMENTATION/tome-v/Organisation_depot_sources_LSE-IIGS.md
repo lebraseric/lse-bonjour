@@ -164,10 +164,14 @@ lse-iigs/
 │   │   │   ├── horloge_iigs.c
 │   │   │   └── memoire_iigs.c / memoire_iigs.h
 │   │   └── posix/                          (compilés par le compilateur de l'hôte)
+│   │       ├── main.c                      (programme lse, IMP-0287)
+│   │       ├── console_posix.c / console_posix.h
 │   │       ├── fichiers_posix.c / fichiers_posix.h
+│   │       ├── horloge_posix.c
 │   │       └── memoire_posix.c
 │   └── interfaces/
 │       ├── cible.h / cible_iigs.h / cible_posix.h   (IMP-0286)
+│       ├── version.h                       (version commune, IMP-0287)
 │       ├── interface_console.h
 │       ├── interface_fichiers.h
 │       ├── interface_memoire.h
