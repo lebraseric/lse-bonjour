@@ -2,7 +2,7 @@
 
 **Objet :** première étape d'IMP-0286 (Architecture physique §3 bis). L'inventaire recense ce qui, dans le noyau commun (`src/noyau/`, `src/interfaces/`) et dans les suites, dépend d'ORCA/C ou de l'Apple IIGS. Il classe aussi chaque limite du noyau : normative ou historique, de format, ou physique. Chaque point est arbitré par Éric avant toute modification du code.
 
-**Statut :** ouvert ; points tranchés au §G.
+**Statut :** arbitré le 2026-11-26 (§G) ; restent les essais de R-03, R-04 et R-05, à faire pendant l'étape 2 d'IMP-0286.
 
 **Méthode :** relevé par recherche textuelle sur l'état du commit `23c87fe` (branche `seconde-cible-posix`) ; lecture des passages trouvés ; rattachement de chaque limite à la décision IMP qui la fixe. Le noyau compte 14 243 lignes (`.c` et `.h` de `src/noyau/` et `src/interfaces/`).
 
@@ -113,3 +113,6 @@
 | L-14 | Constat : 125 = (255 − 5) / 2, borne des paramètres et locaux d'un élément `0xCD` dans une séquence de 255 octets (IMP-0150, AP-09) ; conséquence de L-05, commune | 2026-11-26 |
 | L-17 | Constat : plage 0 à 65 499 (LSE15 §9-3, MEMENTO82 §3.6.1) et 9 identifications en plus de 0 et 1 (MEMENTO82 §3.6.2, remarque 2 ; IMP-0254), rangées dans `IDENTIFICATIONS` (9 emplacements de 6 octets) : N et F, communes | 2026-11-26 |
 | C-04, T-01 à T-06, T-08, R-01, R-03, R-07, B-01 à B-05 | Propositions de l'inventaire retenues en bloc ; T-03 réglé par R-02 ; T-04 : en-tête de bloc de 263 octets sur les deux cibles (L-12) ; B-05 : `-Wall -Wextra -Wconversion -Wsign-conversion -funsigned-char` | 2026-11-26 |
+| R-04 | Confronter d'abord les sorties des deux cibles (puissances de 2 et de 10, bornes, tirage) ; en cas d'écart, écriture des nombres réécrite en arithmétique entière exacte | 2026-11-26 |
+| R-05 | Sonde sur l'Apple IIGS : conversion des constantes du corpus et d'un tirage, comparée bit à bit à l'hôte ; un écart revient à l'arbitrage | 2026-11-26 |
+| R-06 | Option (a) : écart sur le dernier bit des fonctions mathématiques admis et documenté (manuel), suites à un ulp près ; option (b), réalisations propres au noyau, écartée | 2026-11-26 |
