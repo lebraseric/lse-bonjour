@@ -48,3 +48,20 @@ Sorties dans `Essais_IIGS_2026-11-26/` (`AVANT.OUT.txt`, `APRES.OUT.txt`, extrai
 | GARER 80 Ko ; CHARGER ; remplacement ; sans agrandir | 1 467 ; 817 ; 1 350 ; 1 150 | 1 567 ; 850 ; 1 383 ; 1 217 | +2 à +7 % |
 
 Les primitives qui passaient un réel par valeur gagnent ce qu'on attendait : elles coûtent désormais ce que coûtaient les variantes `_exact` (0,167 à 0,200 ms). Les boucles en LSE et les opérations de fichier n'emploient aucune fonction modifiée par 2c (les boucles passaient déjà par les variantes par adresse, IMP-0244) ; leurs écarts vont dans les deux sens, de −9 % à +7 %, et sont attribués à la dispersion entre deux passages, sans que deux passages suffisent à l'établir. `NOMBRES` : `0 echec(s)`, l'équivalence bit à bit du calcul étendu reste vérifiée sur l'Apple IIGS.
+
+## Confrontation du calcul réel (R-03 à R-06), préparée le 2026-11-26
+
+La sonde `tests/plateforme/sonde_confrontation.c` est compilée pour les deux cibles. Elle calcule une même batterie de cas, tirés d'un générateur sur des entiers de 32 bits, sans aucun calcul réel dans les entrées :
+- **R-03** : `+ − × ÷` par `donnees_operation_etendue`, sous MITRA 15 (24 bits) et sous LSE F4 (23 bits, opérandes arrondis à 23 bits) ; 600 couples d'exposants voisins, 300 d'exposants éloignés de 20 à 60, 150 au voisinage de `FLT_MAX`, 150 de très petits nombres ;
+- **R-04** : écriture aux formats U, F6.2, F40.0, E3.6 et décompilation, sur les 254 puissances de 2, les 77 puissances de 10, 16 valeurs particulières et 300 réels tirés ;
+- **R-05** : `strtod` sur 27 textes choisis et 800 textes tirés ; `double` obtenu, puis réel rangé à 24 et à 23 bits ;
+- **R-06** (information, écart admis) : `SIN`, `COS`, `ATG`, `TH`, `EXP`, `SH`, `CH`, `LGN`, `RAC`, puissance, sur 150 valeurs.
+
+Construction : `make PROFIL=cible confrontation` (image `build/CONFR.po`, volume `/CONFR/`, hors de `make all`) ; sur l'hôte, `cd build/posix && make confrontation` (`build/posix/HOTE.OUT`, 4 179 lignes). Comparaison : `python3 -I scripts/comparer_confrontation.py IIGS.OUT build/posix/HOTE.OUT`.
+
+| N° | Action | Attendu | Résultat |
+|---|---|---|---|
+| 5 | Avec `CONFR.po` : `CONFR > IIGS.OUT` (quelques minutes ; environ 235 Ko écrits) | se termine par `FIN` | |
+| 6 | Comparaison avec `HOTE.OUT` | R-03 et R-05 identiques ; R-04 : écarts attendus au-delà de 2⁵³ au format F ; R-06 : écarts au dernier bit admis | |
+
+Sous Golden Gate (SANE à 53 bits, qui n'est pas l'Apple IIGS), la sonde donne déjà : R-03, R-05 et R-06 identiques à l'hôte ; R-04, 171 lignes sur 647 différentes, toutes au format F pour des nombres de plus de 17 chiffres (2⁵⁸ = 288 230 376 151 711 744 écrit `…780` sous Golden Gate, `…760` sur l'hôte, faux des deux côtés : l'écriture est inexacte au-delà de 2⁵³, Données §4).

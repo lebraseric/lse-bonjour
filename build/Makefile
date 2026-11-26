@@ -52,7 +52,7 @@ ESSAIS    := ESSAIS.po
 RECONST   := ../02-HISTORIQUE/Reconstitution-PERFO-CHARG
 RUBANS    := ruban_CHARG ruban_PERFO
 
-.PHONY: all tests clean sonde image
+.PHONY: all tests clean sonde image confrontation
 
 all: $(PROGRAMME) $(IMAGE) $(ESSAIS)
 
@@ -149,6 +149,20 @@ $(IMAGE): $(PROGRAMME) $(RUBANS) ../scripts/creer_image.sh
 
 $(ESSAIS): $(SONDES_DEP) ../scripts/creer_image.sh
 	../scripts/creer_image.sh $(ESSAIS) ESSAIS $(SONDES_IMAGE)
+
+# Confrontation du calcul réel avec l'hôte (IMP-0286, inventaire R-03 à R-06) :
+# image à part, build/CONFR.po (volume /CONFR/), construite seulement par
+# « make PROFIL=cible confrontation », hors de all.
+CONFR     := CONFR.po
+confrontation: $(CONFR)
+
+$(CONFR): $(TESTS_BIN)/sonde_confrontation ../scripts/creer_image.sh
+	../scripts/creer_image.sh $(CONFR) CONFR $(TESTS_BIN)/sonde_confrontation:CONFR:EXE
+
+$(TESTS_BIN)/sonde_confrontation: $(TST)/plateforme/sonde_confrontation.c $(DEPENDANCES) donnees.a decompilateur.a rcim.a symboles.a erreurs.a objets.a memoire_iigs.a
+	mkdir -p $(TESTS_BIN)
+	cd $(TST)/plateforme && $(IIX) compile $(CFLAGS) $(PROFILFLAG) sonde_confrontation.c keep=../../build/$(TESTS_BIN)/sonde_confrontation
+	$(IIX) -DKeepType=$(KEEPTYPE) link $(LFLAGS) $(TESTS_BIN)/sonde_confrontation donnees decompilateur rcim symboles erreurs objets memoire_iigs keep=$(TESTS_BIN)/sonde_confrontation
 
 # --- suites de tests (IMP-0192) ---
 # Une règle explicite par suite : compilation du fichier de la suite (qui
@@ -366,5 +380,5 @@ tests: $(addprefix $(TESTS_BIN)/,$(SUITES))
 	test $$echecs -eq 0
 
 clean:
-	rm -f *.root *.a *.sym $(PROGRAMME) $(IMAGE) $(ESSAIS) $(RUBANS) $(TEMOIN)
+	rm -f *.root *.a *.sym $(PROGRAMME) $(IMAGE) $(ESSAIS) $(CONFR) $(RUBANS) $(TEMOIN)
 	rm -rf $(TESTS_BIN)

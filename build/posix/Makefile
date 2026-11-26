@@ -26,9 +26,21 @@ ENTETES := $(wildcard $(SRC)/interfaces/*.h $(SRC)/noyau/*.h $(SRC)/plateforme/p
 
 NOYAU   := analyseur bibliotheque codage compilateur contexte_exec decompilateur donnees erreurs fichiers interprete moniteur objets pile programme rcim ruban symboles taches
 
-.PHONY: all noyau tests clean
+.PHONY: all noyau tests clean confrontation
 
 all: tests
+
+# Confrontation du calcul réel avec l'Apple IIGS (IMP-0286, inventaire R-03 à
+# R-06) : « make confrontation » écrit build/posix/HOTE.OUT, à comparer à la
+# sortie de CONFR sur l'Apple IIGS par scripts/comparer_confrontation.py.
+CONFR_OBJ := $(OBJ)/donnees.o $(OBJ)/decompilateur.o $(OBJ)/rcim.o $(OBJ)/symboles.o \
+             $(OBJ)/erreurs.o $(OBJ)/objets.o $(OBJ)/memoire_posix.o
+
+$(SUITES_BIN)/sonde_confrontation: $(TST)/plateforme/sonde_confrontation.c $(CONFR_OBJ) $(ENTETES) | $(SUITES_BIN)
+	$(CC) $(CFLAGS_SUITES) $(TST)/plateforme/sonde_confrontation.c $(CONFR_OBJ) $(LDLIBS) -o $@
+
+confrontation: $(SUITES_BIN)/sonde_confrontation
+	./$(SUITES_BIN)/sonde_confrontation > HOTE.OUT
 
 noyau: $(addprefix $(OBJ)/,$(addsuffix .o,$(NOYAU)))
 
