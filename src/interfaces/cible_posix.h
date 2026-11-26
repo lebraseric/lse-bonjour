@@ -19,6 +19,12 @@
 
 #define LSE_CIBLE_IIGS    0
 
+/* Réel intermédiaire des opérations entre réels (IMP-0286, inventaire R-02) :
+   le double IEEE, 53 bits de mantisse ; le format de long double varie d'un
+   système POSIX à l'autre et n'est pas employé. */
+typedef double ReelLarge;
+#define LSE_REEL_LARGE_SANE 0
+
 /* T-08 : les réels sont rangés dans leur image native, petit-boutiste
    (IMP-0184) ; une cible gros-boutiste est exclue. */
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "cible petit-boutiste exigee");

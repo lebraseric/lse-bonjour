@@ -9,6 +9,7 @@
         T1600) ; Bibliothécaire et fichiers
         (EXECUTER, point B5 ; GARER, CHARGER, SUPPRIMER, IMP-0253 ; perforateur
         et ordres à la télétype, IMP-0274, IMP-0275)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_interprete.c
    Spécification : chapitre Interpréteur ; État d'exécution §7.2 ; fiche de
    codage RCI-M §2 à §7. Segments "interprete" et "interp_es" (IMP-0226). */
@@ -66,7 +67,7 @@ static NatureErreur pousser_nombre(Cycle *c, double v)
     NatureErreur n;
 
     if ((n = donnees_ranger_reel(v, &f)) != ERR_AUCUNE) return n;
-    return pile_empiler_nombre_exact(c->p, &f);
+    return pile_empiler_nombre(c->p, &f);
 }
 
 /* Entier exact empilé sans conversion SANE (IMP-0244). */
@@ -74,7 +75,7 @@ static NatureErreur pousser_entier(Cycle *c, long v)
 {
     float f;
     donnees_nombre_entier(v, &f);
-    return pile_empiler_nombre_exact(c->p, &f);
+    return pile_empiler_nombre(c->p, &f);
 }
 
 /* Constantes immédiates (RCI-M, -28 à 28), converties une fois par
@@ -90,7 +91,7 @@ static NatureErreur pousser_immediat(Cycle *c, int v)
             donnees_nombre_entier((long) k, &immediats[k - RCIM_VAL_IMMEDIAT_MIN]);
         immediats_prets = 1;
     }
-    return pile_empiler_nombre_exact(c->p, &immediats[v - RCIM_VAL_IMMEDIAT_MIN]);
+    return pile_empiler_nombre(c->p, &immediats[v - RCIM_VAL_IMMEDIAT_MIN]);
 }
 
 static NatureErreur pousser_booleen(Cycle *c, int b)
@@ -161,10 +162,10 @@ static NatureErreur ecrire_reference(Cycle *c, unsigned int prof, const float *v
     if (e.contenu.reference.indexee == REF_ELEMENT) {
         if ((n = contexte_entree(e.contenu.reference.cellule, &t)) != ERR_AUCUNE) return n;
         if (t.etat != ID_TABLEAU) return ERR_E_INDICES_SANS_TABLEAU;
-        return donnees_ecrire_element_exact(t.contenu.objet, e.contenu.reference.decalage, v);
+        return donnees_ecrire_element(t.contenu.objet, e.contenu.reference.decalage, v);
     }
     if (e.contenu.reference.indexee != REF_SIMPLE) return ERR_E_INTERNE;
-    return contexte_affecter_nombre_exact(e.contenu.reference.cellule, v);
+    return contexte_affecter_nombre(e.contenu.reference.cellule, v);
 }
 
 /* --- arithmétique (IMP-0216) --------------------------------------------- */
@@ -190,7 +191,7 @@ static NatureErreur binaire(Cycle *c, TagRCIM t)
         if (donnees_operation_entiere(t == RCIM_OP_ADD ? '+' : t == RCIM_OP_SUB ? '-' : '*',
                                       &fa, &fb, &fr)) {
             pile_consommer(c->p, 2);
-            return pile_empiler_nombre_exact(c->p, &fr);
+            return pile_empiler_nombre(c->p, &fr);
         }
     }
     if (t != RCIM_OP_PUIS) {                   /* format étendu (AP-04) */
@@ -198,7 +199,7 @@ static NatureErreur binaire(Cycle *c, TagRCIM t)
                                       : t == RCIM_OP_MUL ? '*' : '/', &fa, &fb, &fr);
         if (n != ERR_AUCUNE) return n;
         pile_consommer(c->p, 2);
-        return pile_empiler_nombre_exact(c->p, &fr);
+        return pile_empiler_nombre(c->p, &fr);
     }
     a = fa;
     b = fb;
@@ -221,7 +222,7 @@ static NatureErreur fonction_1(Cycle *c, TagRCIM t)
     if (t == RCIM_OP_NEG) {                                   /* IMP-0244 : bit de signe */
         donnees_opposer(&f, &f);
         pile_consommer(c->p, 1);
-        return pile_empiler_nombre_exact(c->p, &f);
+        return pile_empiler_nombre(c->p, &f);
     }
     x = f;
     switch (t) {
@@ -360,7 +361,7 @@ static NatureErreur fonction_chaine(Cycle *c, TagRCIM t, unsigned int k)
     case RCIM_OP_CCA:
     case RCIM_OP_EQC:
         if ((n = nombre(c, 0, USAGE_CALCUL, &x)) != ERR_AUCUNE) return n;
-        n = t == RCIM_OP_CCA ? donnees_cca(x, &r) : donnees_eqc(x, &r);
+        n = t == RCIM_OP_CCA ? donnees_cca(&x, &r) : donnees_eqc(&x, &r);
         if (n != ERR_AUCUNE) return n;
         resultat_chaine = 1;
         break;
@@ -368,29 +369,29 @@ static NatureErreur fonction_chaine(Cycle *c, TagRCIM t, unsigned int k)
         if ((n = chaine(c, 2, USAGE_CALCUL, &a)) != ERR_AUCUNE) return n;
         if ((n = nombre(c, 1, USAGE_CALCUL, &beta)) != ERR_AUCUNE) return n;
         if ((n = chaine(c, 0, USAGE_CALCUL, &g)) != ERR_AUCUNE) return n;
-        if ((n = donnees_pos(&a, beta, &g, &res)) != ERR_AUCUNE) return n;
+        if ((n = donnees_pos(&a, &beta, &g, &res)) != ERR_AUCUNE) return n;
         break;
     case RCIM_OP_EQN:
         if ((n = chaine(c, k - 1, USAGE_CALCUL, &a)) != ERR_AUCUNE) return n;
         if (k == 2 && (n = nombre(c, 0, USAGE_CALCUL, &beta)) != ERR_AUCUNE) return n;
-        if ((n = donnees_eqn(&a, beta, &res)) != ERR_AUCUNE) return n;
+        if ((n = donnees_eqn(&a, &beta, &res)) != ERR_AUCUNE) return n;
         break;
     case RCIM_OP_SKP:
         if ((n = chaine(c, k - 1, USAGE_CALCUL, &a)) != ERR_AUCUNE) return n;
         if ((n = nombre(c, k - 2, USAGE_CALCUL, &beta)) != ERR_AUCUNE) return n;
         if (k == 3 && (n = chaine(c, 0, USAGE_CALCUL, &g)) != ERR_AUCUNE) return n;
-        if ((n = donnees_skp(&a, beta, k == 3 ? &g : NULL, &res)) != ERR_AUCUNE) return n;
+        if ((n = donnees_skp(&a, &beta, k == 3 ? &g : NULL, &res)) != ERR_AUCUNE) return n;
         break;
     case RCIM_OP_CNB:
         if ((n = chaine(c, k - 1, USAGE_CALCUL, &a)) != ERR_AUCUNE) return n;
         if ((n = argument_2(c, k - 2, &beta)) != ERR_AUCUNE) return n;
-        if ((n = donnees_cnb(&a, beta, &res, &delta)) != ERR_AUCUNE) return n;
+        if ((n = donnees_cnb(&a, &beta, &res, &delta)) != ERR_AUCUNE) return n;
         if (k == 3 && (n = ecrire_reference(c, 0, &delta)) != ERR_AUCUNE) return n;
         break;
     case RCIM_OP_GRL:
         if ((n = chaine(c, k - 1, USAGE_CALCUL, &a)) != ERR_AUCUNE) return n;
         if ((n = argument_2(c, k - 2, &beta)) != ERR_AUCUNE) return n;
-        if ((n = donnees_grl(&a, beta, &r, &delta)) != ERR_AUCUNE) return n;
+        if ((n = donnees_grl(&a, &beta, &r, &delta)) != ERR_AUCUNE) return n;
         if (k == 3 && (n = ecrire_reference(c, 0, &delta)) != ERR_AUCUNE) { objets_liberer(r.objet); return n; }
         resultat_chaine = 1;
         break;
@@ -410,9 +411,9 @@ static NatureErreur fonction_chaine(Cycle *c, TagRCIM t, unsigned int k)
                 return n == ERR_E_CALCUL_NON_NUMERIQUE ? ERR_E_ARGUMENT_3_ERRONE : n;
         }
         if (t == RCIM_OP_PTR) {
-            if ((n = donnees_ptr(&a, beta, avec_gamma, arret ? &g : NULL, x, &res)) != ERR_AUCUNE) return n;
+            if ((n = donnees_ptr(&a, &beta, avec_gamma, arret ? &g : NULL, &x, &res)) != ERR_AUCUNE) return n;
         } else {
-            if ((n = donnees_sch(&a, beta, arret ? &g : NULL, x, &r, &delta)) != ERR_AUCUNE) return n;
+            if ((n = donnees_sch(&a, &beta, arret ? &g : NULL, &x, &r, &delta)) != ERR_AUCUNE) return n;
             if (k == 4 && (n = ecrire_reference(c, 0, &delta)) != ERR_AUCUNE) { objets_liberer(r.objet); return n; }
             resultat_chaine = 1;
         }
@@ -501,7 +502,7 @@ static void ecrire_chaine(const ChaineSurPile *s)
     }
 }
 
-static void ecrire_nombre(float v, unsigned char type, unsigned char e, unsigned char d)
+static void ecrire_nombre(const float *v, unsigned char type, unsigned char e, unsigned char d)
 {
     char t[300];
     unsigned int n = donnees_ecrire_nombre(v, type, e, d, t);
@@ -544,7 +545,7 @@ static NatureErreur afficher_valeur(Cycle *c)
         for (i = 0; i < d1; i++) {
             for (j = 0; j < d2; j++) {
                 if ((n = donnees_lire_element(t.contenu.objet, i * d2 + j, &v)) != ERR_AUCUNE) return n;
-                ecrire_nombre(v, type, e, d);
+                ecrire_nombre(&v, type, e, d);
             }
             nouvelle_ligne();
         }
@@ -556,7 +557,7 @@ static NatureErreur afficher_valeur(Cycle *c)
     } else {
         if ((n = nombre(c, 0, USAGE_AFFECTATION, &v)) != ERR_AUCUNE) return n;
         specification(c, &type, &e, &d);
-        ecrire_nombre(v, type, e, d);
+        ecrire_nombre(&v, type, e, d);
     }
     pile_consommer(c->p, 1);
     return ERR_AUCUNE;
@@ -780,7 +781,7 @@ static NatureErreur lire(Cycle *c, unsigned int p0)
             if ((n = donnees_tableau_bornes(t.contenu.objet, &dims, &d1, &d2)) != ERR_AUCUNE) return n;
             while (rang_tableau < d1 * d2) {
                 if (!saisir_nombre(&v)) return attendre_ligne(c, p0);
-                if ((n = donnees_ecrire_element(t.contenu.objet, rang_tableau, v)) != ERR_AUCUNE) return n;
+                if ((n = donnees_ecrire_element(t.contenu.objet, rang_tableau, &v)) != ERR_AUCUNE) return n;
                 rang_tableau++;
             }
             rang_tableau = 0;
@@ -1119,7 +1120,11 @@ static NatureErreur element(Cycle *c, unsigned int p0)
     switch (t) {
     case RCIM_VAL_ENTIER_COURT: return pousser_entier(c, (long) (signed char) o[1]);
     case RCIM_VAL_ENTIER:       return pousser_entier(c, (long) rcim_lire_s16(o + 1));
-    case RCIM_VAL_REEL:         return pile_empiler_nombre(c->p, rcim_lire_reel(o + 1));
+    case RCIM_VAL_REEL: {
+        float f;
+        rcim_lire_reel(o + 1, &f);
+        return pile_empiler_nombre(c->p, &f);
+    }
     case RCIM_VAL_LIGNE:        return pousser_entier(c, (long) o[1]);
     case RCIM_VAL_FAUX:         return pousser_booleen(c, 0);
     case RCIM_VAL_VRAI:         return pousser_booleen(c, 1);
@@ -1149,7 +1154,7 @@ static NatureErreur element(Cycle *c, unsigned int p0)
         if (r.indexee != REF_SIMPLE) return ERR_E_INDICES_SANS_TABLEAU;
         if ((n = contexte_entree(r.cellule, &e)) != ERR_AUCUNE) return n;
         if (e.etat != ID_TABLEAU) return ERR_E_INDICES_SANS_TABLEAU;          /* LSE15 §3-1.2 */
-        if ((n = donnees_rang_exact(e.contenu.objet, (unsigned char) k, &i1, &i2, &rang)) != ERR_AUCUNE) return n;
+        if ((n = donnees_rang(e.contenu.objet, (unsigned char) k, &i1, &i2, &rang)) != ERR_AUCUNE) return n;
         pile_consommer(c->p, k);
         r.indexee = REF_ELEMENT;
         r.decalage = rang;
@@ -1189,11 +1194,12 @@ static NatureErreur element(Cycle *c, unsigned int p0)
     case RCIM_OP_UN:
     case RCIM_OP_ZER: {                                          /* IMP-0218 */
         ElementPile x;
+        float valeur = t == RCIM_OP_UN ? 1.0f : 0.0f;
         if (!pile_lire(c->p, 0, &x) || x.type != PILE_REFERENCE || x.contenu.reference.indexee != REF_SIMPLE)
             return ERR_E_INDICES_SANS_TABLEAU;
         if ((n = contexte_entree(x.contenu.reference.cellule, &e)) != ERR_AUCUNE) return n;
         if (e.etat != ID_TABLEAU) return ERR_E_INDICES_SANS_TABLEAU;
-        if ((n = donnees_remplir(e.contenu.objet, t == RCIM_OP_UN ? 1.0f : 0.0f)) != ERR_AUCUNE) return n;
+        if ((n = donnees_remplir(e.contenu.objet, &valeur)) != ERR_AUCUNE) return n;
         pile_consommer(c->p, 1);
         return ERR_AUCUNE;
     }
@@ -1209,7 +1215,7 @@ static NatureErreur element(Cycle *c, unsigned int p0)
         k = o[3];
         if ((n = nombre(c, k - 1, USAGE_CALCUL, &i1)) != ERR_AUCUNE) return n;
         if (k == 2 && (n = nombre(c, 0, USAGE_CALCUL, &i2)) != ERR_AUCUNE) return n;
-        if ((n = donnees_creer_tableau((unsigned char) k, i1, i2, &h)) != ERR_AUCUNE) return n;
+        if ((n = donnees_creer_tableau((unsigned char) k, &i1, &i2, &h)) != ERR_AUCUNE) return n;
         if ((n = contexte_declarer_tableau(rcim_lire_u16(o + 1), h)) != ERR_AUCUNE) {
             objets_liberer(h);
             return n;

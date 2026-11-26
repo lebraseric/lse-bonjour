@@ -5,6 +5,7 @@
         (perforateur piloté par programme), IMP-0275 (ordres à la télétype),
         IMP-0282 (console à 7 bits) ; Moniteur et console IMP-0284 (télétype :
         PERFORER et ordres à la télétype sur la ligne, fichier jamais employé)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_moniteur.c,
           tests/composants/composants_entrees_sorties.c
    Spécification : chapitre Bibliothécaire et fichiers §7 sexies. Segment

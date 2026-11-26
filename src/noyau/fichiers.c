@@ -6,6 +6,7 @@
         IMP-0253 (GARER, CHARGER, SUPPRIMER, CATALOGUER, espace temporaire),
         IMP-0255 (droits et protections), IMP-0256 (espace temporaire d'une
         identification)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_fichiers.c
    Spécification : chapitre Bibliothécaire et fichiers §4, §7 ter.
    Segment "fichiers" (IMP-0249). */

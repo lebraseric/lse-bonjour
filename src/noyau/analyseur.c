@@ -4,6 +4,7 @@
    IMP: IMP-0229 (classement), IMP-0230 (table des commandes, complétion du
         manuel du profil), IMP-0236 (commandes différées), IMP-0257
         (commandes de l'initialisateur)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_analyseur.c
    Spécification : chapitre Moniteur et console §3, §5. Segment principal
    (IMP-0227). */

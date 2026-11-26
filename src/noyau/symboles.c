@@ -3,6 +3,7 @@
    VM: VM-2401  IV: ANN-K-0009, ANN-K-0011, ANN-K-0012
    IMP: IMP-0104, IMP-0107, IMP-0109, IMP-0114, IMP-0124, IMP-0127,
         IMP-0132, IMP-0167, IMP-0181, IMP-0191, IMP-0193
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_symboles.c
    Spécification : RCI-M §6, §7 ; chapitre Compilateur §7. */
 

@@ -32,9 +32,9 @@ ResultatDecompilation decompilateur_decompiler(const EntreeObjetCompile *ligne,
 /* Écriture d'un réel selon IMP-0183 (IMP-0201) : six chiffres significatifs
    au plus. sortie : au moins 13 caractères ; renvoie la longueur écrite,
    zéro final non compris. */
-unsigned int decompilateur_ecrire_reel(float valeur, char *sortie);
+unsigned int decompilateur_ecrire_reel(const float *valeur, char *sortie);
 /* Même écriture avec 1 à 7 chiffres significatifs : 7 pour U et CCA
    (Données IMP-0211). */
-unsigned int decompilateur_ecrire_reel_chiffres(float valeur, unsigned int chiffres, char *sortie);
+unsigned int decompilateur_ecrire_reel_chiffres(const float *valeur, unsigned int chiffres, char *sortie);
 
 #endif

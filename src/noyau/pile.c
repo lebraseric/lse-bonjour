@@ -2,6 +2,7 @@
    EXI: EXI-0011, EXI-0037  VM: VM-1001, VM-1002
    IV: IV-FMT-0010
    IMP: IMP-0144, IMP-0145, IMP-0208
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_contexte.c
    Spécification : chapitre État d'exécution §4. Segment "interprete"
    (Organisation du dépôt §2.1, choix E3 du 2026-10-23). */
@@ -60,16 +61,8 @@ NatureErreur pile_empiler(PileEvaluation *p, const ElementPile *e)
     return ERR_AUCUNE;
 }
 
-NatureErreur pile_empiler_nombre(PileEvaluation *p, float v)
-{
-    ElementPile e;
-    e.type = PILE_NUMERIQUE;
-    e.contenu.numerique = v;
-    return pile_empiler(p, &e);
-}
-
 /* Par adresse : aucune conversion au format étendu de SANE (IMP-0244). */
-NatureErreur pile_empiler_nombre_exact(PileEvaluation *p, const float *v)
+NatureErreur pile_empiler_nombre(PileEvaluation *p, const float *v)
 {
     ElementPile e;
     e.type = PILE_NUMERIQUE;

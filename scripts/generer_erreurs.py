@@ -113,7 +113,8 @@ typedef struct {
 
 ENTETE_C = """/* erreurs.c — catalogue des natures d'erreur et mise en forme des messages
    EXI: EXI-0019, EXI-0051  VM: VM-2210  IV: Tome IV §3.3, §17 (ALG-1701)
-   IMP: IMP-0185, IMP-0186, IMP-0187, IMP-0195
+   IMP: IMP-0185, IMP-0186, IMP-0187, IMP-0195,
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible)
    Tests: tests/composants/composants_erreurs.c
    Spécification : chapitre Gestionnaire des erreurs §4, §7, §8, §9, §9 bis, §9 ter.
    Segment : principal (IMP-0135). Aucun affichage : la console s'en charge.

@@ -6,6 +6,7 @@
         (écriture U, F, E), IMP-0212 (fonctions sur les chaînes), IMP-0244
         (nombres sans SANE), IMP-0213, IMP-0243 (en-têtes, éléments et textes
         sources sans verrouillage), IMP-0280 (réels de 23 bits du T1600)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_donnees.c
    Spécification : chapitre Donnees §2 à §6. Segment "donnees". */
 
@@ -29,10 +30,11 @@ LSE_SEGMENT("donnees")
 
 /* --- outils ---------------------------------------------------------------- */
 
-/* Arrondi à l'entier le plus voisin, la moitié vers le haut (IMP-0179). */
-static long arrondir(float x)
+/* Arrondi à l'entier le plus voisin, la moitié vers le haut (IMP-0179). Le
+   réel est reçu par adresse (IMP-0286, inventaire R-01). */
+static long arrondir(const float *x)
 {
-    double y = (double) x + 0.5;
+    double y = (double) *x + 0.5;
     long l;
     if (y > 2.0e9) return 2000000000L;
     if (y < -2.0e9) return -2000000000L;
@@ -214,7 +216,7 @@ int donnees_comparer(const ChaineSurPile *a, const ChaineSurPile *b)
 /* --- fonctions de LSE15 §4-4.2 (IMP-0212) ----------------------------------- */
 
 /* Position de départ β, 1 ≤ β ≤ longueur + 1 ; rang 0 en sortie. */
-static NatureErreur depart(const ChaineSurPile *a, float beta, NatureErreur au_dela, unsigned int *rang)
+static NatureErreur depart(const ChaineSurPile *a, const float *beta, NatureErreur au_dela, unsigned int *rang)
 {
     long b = arrondir(beta);
     if (b < 1) return ERR_E_POSITION_ERRONEE;
@@ -232,7 +234,7 @@ static int dans(const unsigned char *liste, unsigned int n, unsigned char c)
 
 /* Fin de la sous-chaîne de SCH, rang du premier caractère non inclus. */
 static NatureErreur fin_sch(const ChaineSurPile *a, unsigned int r, const ChaineSurPile *arret,
-                            float longueur, unsigned int *fin)
+                            const float *longueur, unsigned int *fin)
 {
     long n;
     unsigned char *s;
@@ -258,8 +260,8 @@ static NatureErreur fin_sch(const ChaineSurPile *a, unsigned int r, const Chaine
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_sch(const ChaineSurPile *a, float beta, const ChaineSurPile *arret,
-                         float longueur, ChaineSurPile *res, float *delta)
+NatureErreur donnees_sch(const ChaineSurPile *a, const float *beta, const ChaineSurPile *arret,
+                         const float *longueur, ChaineSurPile *res, float *delta)
 {
     unsigned int r;
     unsigned int fin;
@@ -284,7 +286,7 @@ static void bornes_grl(const ChaineSurPile *a, unsigned int r, unsigned int *deb
     objets_relacher(a->objet);
 }
 
-NatureErreur donnees_grl(const ChaineSurPile *a, float beta, ChaineSurPile *res, float *delta)
+NatureErreur donnees_grl(const ChaineSurPile *a, const float *beta, ChaineSurPile *res, float *delta)
 {
     unsigned int r;
     unsigned int deb;
@@ -297,8 +299,8 @@ NatureErreur donnees_grl(const ChaineSurPile *a, float beta, ChaineSurPile *res,
     return extraire(a, deb, fin - deb, res);
 }
 
-NatureErreur donnees_ptr(const ChaineSurPile *a, float beta, int avec_gamma,
-                         const ChaineSurPile *arret, float longueur, float *res)
+NatureErreur donnees_ptr(const ChaineSurPile *a, const float *beta, int avec_gamma,
+                         const ChaineSurPile *arret, const float *longueur, float *res)
 {
     unsigned int r;
     unsigned int deb;
@@ -313,7 +315,7 @@ NatureErreur donnees_ptr(const ChaineSurPile *a, float beta, int avec_gamma,
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_skp(const ChaineSurPile *a, float beta, const ChaineSurPile *liste, float *res)
+NatureErreur donnees_skp(const ChaineSurPile *a, const float *beta, const ChaineSurPile *liste, float *res)
 {
     unsigned int r;
     unsigned int i;
@@ -336,7 +338,7 @@ NatureErreur donnees_skp(const ChaineSurPile *a, float beta, const ChaineSurPile
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_pos(const ChaineSurPile *a, float beta, const ChaineSurPile *g, float *res)
+NatureErreur donnees_pos(const ChaineSurPile *a, const float *beta, const ChaineSurPile *g, float *res)
 {
     unsigned int r;
     unsigned int i;
@@ -356,7 +358,7 @@ NatureErreur donnees_pos(const ChaineSurPile *a, float beta, const ChaineSurPile
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_cnb(const ChaineSurPile *a, float beta, float *res, float *gamma)
+NatureErreur donnees_cnb(const ChaineSurPile *a, const float *beta, float *res, float *gamma)
 {
     unsigned int r;
     unsigned int i;
@@ -399,7 +401,7 @@ NatureErreur donnees_cnb(const ChaineSurPile *a, float beta, float *res, float *
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_eqn(const ChaineSurPile *a, float beta, float *res)
+NatureErreur donnees_eqn(const ChaineSurPile *a, const float *beta, float *res)
 {
     long b = arrondir(beta);
     unsigned char *s;
@@ -411,7 +413,7 @@ NatureErreur donnees_eqn(const ChaineSurPile *a, float beta, float *res)
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_eqc(float v, ChaineSurPile *res)
+NatureErreur donnees_eqc(const float *v, ChaineSurPile *res)
 {
     long n = arrondir(v);
     unsigned char c;
@@ -421,7 +423,7 @@ NatureErreur donnees_eqc(float v, ChaineSurPile *res)
     return donnees_chaine_creer(&c, 1, res);
 }
 
-NatureErreur donnees_cca(float v, ChaineSurPile *res)
+NatureErreur donnees_cca(const float *v, ChaineSurPile *res)
 {
     char s[16];
     unsigned int n = decompilateur_ecrire_reel_chiffres(v, 7, s);   /* U sans espace final (IMP-0211) */
@@ -474,11 +476,10 @@ static void chiffres_fixes(double x, unsigned int k, char *s)
     }
 }
 
-unsigned int donnees_ecrire_nombre(float v, unsigned char type, unsigned char e, unsigned char d,
+unsigned int donnees_ecrire_nombre(const float *v, unsigned char type, unsigned char e, unsigned char d,
                                    char *sortie)
 {
-    float f = v;                               /* copie : paramètre au format extended */
-    double x = (double) f;
+    double x = (double) *v;
     int negatif = x < 0.0;
     char corps[320];
     unsigned int lg = 0;
@@ -491,7 +492,7 @@ unsigned int donnees_ecrire_nombre(float v, unsigned char type, unsigned char e,
 
     if (negatif) x = -x;
     if (type == RCIM_DESC_U) {
-        lg = decompilateur_ecrire_reel_chiffres(f, 7, sortie);   /* IMP-0211 : sept chiffres */
+        lg = decompilateur_ecrire_reel_chiffres(v, 7, sortie);   /* IMP-0211 : sept chiffres */
         sortie[lg++] = ' ';
         sortie[lg] = '\0';
         return lg;
@@ -534,7 +535,8 @@ static unsigned long nb_elements(const unsigned char *o)
     return (unsigned long) lire_u16(o + 2) * (unsigned long) lire_u16(o + 4);
 }
 
-NatureErreur donnees_creer_tableau(unsigned char dims, float d1, float d2, HandleObjet *tableau)
+NatureErreur donnees_creer_tableau(unsigned char dims, const float *d1, const float *d2,
+                                   HandleObjet *tableau)
 {
     long b1 = arrondir(d1);
     long b2 = dims == 2 ? arrondir(d2) : 1;
@@ -594,19 +596,11 @@ static long indice(const float *x)
     long v;
     int negatif;
     if (entier_exact(x, &v, &negatif)) return v;
-    return arrondir(*x);
+    return arrondir(x);
 }
 
-NatureErreur donnees_rang(HandleObjet tableau, unsigned char nb_indices, float i1, float i2,
-                          unsigned int *rang)
-{
-    float a = i1;
-    float b = i2;
-    return donnees_rang_exact(tableau, nb_indices, &a, &b, rang);
-}
-
-NatureErreur donnees_rang_exact(HandleObjet tableau, unsigned char nb_indices, const float *i1,
-                                const float *i2, unsigned int *rang)
+NatureErreur donnees_rang(HandleObjet tableau, unsigned char nb_indices, const float *i1,
+                          const float *i2, unsigned int *rang)
 {
     unsigned char dims;
     unsigned int d1;
@@ -642,13 +636,7 @@ NatureErreur donnees_lire_element(HandleObjet tableau, unsigned int rang, float 
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_ecrire_element(HandleObjet tableau, unsigned int rang, float v)
-{
-    float f = v;
-    return donnees_ecrire_element_exact(tableau, rang, &f);
-}
-
-NatureErreur donnees_ecrire_element_exact(HandleObjet tableau, unsigned int rang, const float *v)
+NatureErreur donnees_ecrire_element(HandleObjet tableau, unsigned int rang, const float *v)
 {
     unsigned char o[TETE_TABLEAU];
     unsigned char marques;
@@ -664,9 +652,8 @@ NatureErreur donnees_ecrire_element_exact(HandleObjet tableau, unsigned int rang
     return ERR_AUCUNE;
 }
 
-NatureErreur donnees_remplir(HandleObjet tableau, float v)
+NatureErreur donnees_remplir(HandleObjet tableau, const float *v)
 {
-    float f = v;
     unsigned char *o = objets_resoudre(tableau);
     unsigned long n;
     unsigned long i;
@@ -676,7 +663,7 @@ NatureErreur donnees_remplir(HandleObjet tableau, float v)
     n = nb_elements(o);
     memset(o + TETE_TABLEAU, 0xFF, (size_t) ((n + 7) / 8));
     for (i = 0; i < n; i++)
-        memcpy(o + TETE_TABLEAU + (n + 7) / 8 + 4ul * i, &f, 4);
+        memcpy(o + TETE_TABLEAU + (n + 7) / 8 + 4ul * i, v, 4);
     objets_relacher(tableau);
     return ERR_AUCUNE;
 }
@@ -701,7 +688,7 @@ typedef union {
    réel de 23 bits étant (2^23 - 1) x 2^105, un dépassement donne 2^128, que la
    conversion rend infini : il se reconnaît aux bits, sans comparaison SANE
    (deux comparaisons en format étendu coûtaient 0,43 ms sur l'Apple IIGS). */
-static NatureErreur ranger_23(const long double *z, float *r)
+static NatureErreur ranger_23(const ReelLarge *z, float *r)
 {
     BitsNombre x;
 
@@ -713,7 +700,7 @@ static NatureErreur ranger_23(const long double *z, float *r)
 
 NatureErreur donnees_ranger_reel(double v, float *r)
 {
-    long double z;
+    ReelLarge z;
 
     if (!REELS_23) {
         if (v > FLT_MAX || v < -FLT_MAX) return ERR_E_DEPASSEMENT;       /* IMP-0216 */
@@ -869,7 +856,9 @@ void donnees_opposer(const float *a, float *r)
     *r = x.f;
 }
 
-/* Calcul en format étendu (long double, SANE), arrondi directement en float :
+/* Calcul dans le format intermédiaire de la cible (ReelLarge : format étendu
+   de SANE sur l'Apple IIGS, double sous POSIX ; IMP-0286, R-02), arrondi
+   directement en float :
    même float que le calcul en double d'IMP-0216, le double arrondi étant sans
    effet pour + - * / dès que le format intermédiaire a au moins 2 x 24 + 2
    bits (53 pour double, 64 pour le format étendu). Le dépassement (EX 44)
@@ -881,9 +870,9 @@ void donnees_opposer(const float *a, float *r)
    puis comparé au plus grand float. */
 NatureErreur donnees_operation_etendue(char op, const float *a, const float *b, float *r)
 {
-    long double x = *a;
-    long double y = *b;
-    long double z;
+    ReelLarge x = *a;
+    ReelLarge y = *b;
+    ReelLarge z;
     double u;
     double v;
     double w;

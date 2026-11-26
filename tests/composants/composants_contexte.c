@@ -122,7 +122,7 @@ int main(void)
     pile_initialiser(&pile);
 
     /* --- pile d'évaluation (IMP-0144, IMP-0145) ------------------------------ */
-    for (i = 0; i < 40; i++) pile_empiler_nombre(&pile, (float) i);
+    for (i = 0; i < 40; i++) pile_empiler_nombre(&pile, reel_adr((float) i));
     VERIFIER_EGAL(40, pile.sommet);
     VERIFIER(pile_lire(&pile, 0, &el) && el.contenu.numerique == 39.0f);
     VERIFIER(pile_lire(&pile, 39, &el) && el.contenu.numerique == 0.0f);
@@ -150,11 +150,11 @@ int main(void)
     VERIFIER_EGAL(ERR_E_NON_DEFINI_CALCUL, contexte_lire_nombre(cel("X"), USAGE_CALCUL, &v));
     VERIFIER_EGAL(ERR_E_NON_DEFINI_AFFECTATION, contexte_lire_nombre(cel("X"), USAGE_AFFECTATION, &v));
     VERIFIER_EGAL(ERR_E_NON_DEFINI_COMPARAISON, contexte_lire_nombre(cel("X"), USAGE_COMPARAISON, &v));
-    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("X"), 2.5f));
+    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("X"), reel_adr(2.5f)));
     VERIFIER(valeur("X") == 2.5f);
     /* symbole créé après l'environnement : agrandissement paresseux */
     VERIFIER_EGAL(ID_NON_DEFINI, etat("NOUV"));
-    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("NOUV"), 1.0f));
+    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("NOUV"), reel_adr(1.0f)));
     /* pile : déréférencement et usage */
     empiler_ref(id("Y"));
     VERIFIER_EGAL(ERR_E_NON_DEFINI_COMPARAISON, pile_valeur_numerique(&pile, 0, USAGE_COMPARAISON, &v));
@@ -171,7 +171,7 @@ int main(void)
     VERIFIER(contexte_lire_chaine(cel("C"), USAGE_AFFECTATION, &ch) == ERR_AUCUNE && ch.longueur == 3);
     VERIFIER_EGAL(ERR_E_CALCUL_NON_NUMERIQUE, contexte_lire_nombre(cel("C"), USAGE_CALCUL, &v));
     VERIFIER_EGAL(ERR_E_COMPARAISON_TYPES, contexte_lire_nombre(cel("C"), USAGE_COMPARAISON, &v));
-    VERIFIER_EGAL(ERR_E_NOMBRE_DANS_CHAINE, contexte_affecter_nombre(cel("C"), 1.0f));
+    VERIFIER_EGAL(ERR_E_NOMBRE_DANS_CHAINE, contexte_affecter_nombre(cel("C"), reel_adr(1.0f)));
     VERIFIER_EGAL(ERR_E_OPERANDE_NON_CHAINE, contexte_lire_chaine(cel("X"), USAGE_CALCUL, &ch));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_declarer_chaine(id("C")));    /* valeur non conservée */
     VERIFIER(!objets_existe(h));
@@ -194,7 +194,7 @@ int main(void)
     VERIFIER_EGAL(ERR_AUCUNE, contexte_declarer_chaine(id("X")));     /* après libération */
 
     /* --- initialisation (§7.1, IMP-0153) ------------------------------------- */
-    contexte_affecter_nombre(cel("Y"), 5.0f);
+    contexte_affecter_nombre(cel("Y"), reel_adr(5.0f));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_initialiser(20, 40, &pos));
     VERIFIER(pos.ligne == 20);
     VERIFIER_EGAL(40, contexte_ligne_arret());
@@ -222,8 +222,8 @@ int main(void)
     contexte_initialiser(0, 0, &pos);
     d.ligne = 10;
     d.decalage = reprise(10);
-    pile_empiler_nombre(&pile, 30.0f);
-    pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(30.0f));
+    pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_ouvrir_boucle(&pile, id("I"), &d));
     VERIFIER_EGAL(0, pile.sommet);
     VERIFIER_EGAL(1, contexte_nb_boucles());
@@ -232,7 +232,7 @@ int main(void)
     pos = d;
     for (;;) {                                    /* PAS implicite, TESTER, corps 10 à 30 */
         contexte_pas(&pile, 0);
-        pile_empiler_nombre(&pile, 3.0f);
+        pile_empiler_nombre(&pile, reel_adr(3.0f));
         contexte_tester(&pile, 0, &pos, &saut);
         if (saut) break;
         tours++;
@@ -247,16 +247,16 @@ int main(void)
     VERIFIER_EGAL(40, pos.ligne);                 /* première ligne après la boucle */
     VERIFIER_EGAL(0, contexte_nb_boucles());
     /* réouverture à la même position : réinitialisation en place */
-    pile_empiler_nombre(&pile, 30.0f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(30.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_ouvrir_boucle(&pile, id("I"), &d);
-    pile_empiler_nombre(&pile, 30.0f); pile_empiler_nombre(&pile, 7.0f);
+    pile_empiler_nombre(&pile, reel_adr(30.0f)); pile_empiler_nombre(&pile, reel_adr(7.0f));
     contexte_ouvrir_boucle(&pile, id("I"), &d);
     VERIFIER_EGAL(1, contexte_nb_boucles());
     VERIFIER(valeur("I") == 7.0f);
     /* désimbrication par l'un et l'autre bord */
     contexte_brancher(40, &pos);
     VERIFIER_EGAL(0, contexte_nb_boucles());
-    pile_empiler_nombre(&pile, 30.0f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(30.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_ouvrir_boucle(&pile, id("I"), &d);
     contexte_brancher(20, &pos);
     VERIFIER_EGAL(1, contexte_nb_boucles());
@@ -267,23 +267,23 @@ int main(void)
     VERIFIER_EGAL(ERR_AUCUNE, contexte_tester(&pile, 1, &pos, &saut));
     VERIFIER(saut && pos.ligne == 40);
     /* fin effective, fins invalides (LSE15 §5-5.1, RX4) */
-    pile_empiler_nombre(&pile, 35.0f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(35.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_ouvrir_boucle(&pile, id("I"), &d));
     pos = d;
     contexte_pas(&pile, 0);
-    pile_empiler_nombre(&pile, 0.0f);
+    pile_empiler_nombre(&pile, reel_adr(0.0f));
     contexte_tester(&pile, 0, &pos, &saut);       /* sortie dès le premier test */
     VERIFIER(saut && pos.ligne == 40);            /* ligne de fin effective 30 */
-    contexte_affecter_nombre(cel("I"), 99.0f);
-    pile_empiler_nombre(&pile, 5.0f); pile_empiler_nombre(&pile, 1.0f);
+    contexte_affecter_nombre(cel("I"), reel_adr(99.0f));
+    pile_empiler_nombre(&pile, reel_adr(5.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_E_FIN_BOUCLE_AVANT, contexte_ouvrir_boucle(&pile, id("I"), &d));
     pile_ramener(&pile, 0);
-    pile_empiler_nombre(&pile, 0.2f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(0.2f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_E_FIN_BOUCLE_NULLE, contexte_ouvrir_boucle(&pile, id("I"), &d));
     pile_ramener(&pile, 0);
     VERIFIER(valeur("I") == 99.0f);               /* aucune affectation avant l'erreur */
     contexte_declarer_chaine(id("K"));
-    pile_empiler_nombre(&pile, 30.0f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(30.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_E_VARIABLE_BOUCLE, contexte_ouvrir_boucle(&pile, id("K"), &d));
     pile_ramener(&pile, 0);
     /* boucles de même ligne de fin (LSE15 §5-5.5) */
@@ -300,23 +300,23 @@ int main(void)
         unsigned int corps = 0;
         di.ligne = 100; di.decalage = reprise(100);
         dj.ligne = 102; dj.decalage = reprise(102);
-        pile_empiler_nombre(&pile, 104.0f); pile_empiler_nombre(&pile, 1.0f);
+        pile_empiler_nombre(&pile, reel_adr(104.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
         contexte_ouvrir_boucle(&pile, id("I"), &di);
         pos = di;
         for (tours = 0; tours < 20; tours++) {
             if (pos.ligne == 100) {                   /* pas et test de I */
                 contexte_pas(&pile, 0);
-                pile_empiler_nombre(&pile, 2.0f);
+                pile_empiler_nombre(&pile, reel_adr(2.0f));
                 contexte_tester(&pile, 0, &pos, &saut);
                 if (saut) break;
                 pos.ligne = 100; contexte_fin_de_ligne(&pos);
             } else if (pos.ligne == 102) {
                 if (pos.decalage == 0) {
-                    pile_empiler_nombre(&pile, 104.0f); pile_empiler_nombre(&pile, 1.0f);
+                    pile_empiler_nombre(&pile, reel_adr(104.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
                     contexte_ouvrir_boucle(&pile, id("J"), &dj);
                 }
                 contexte_pas(&pile, 0);
-                pile_empiler_nombre(&pile, 2.0f);
+                pile_empiler_nombre(&pile, reel_adr(2.0f));
                 pos = dj;
                 contexte_tester(&pile, 0, &pos, &saut);
                 if (!saut) { pos.ligne = 102; contexte_fin_de_ligne(&pos); }
@@ -340,11 +340,11 @@ int main(void)
     entrer("60 PROCEDURE &S(T) LOCAL T");
     entrer("70 PROCEDURE &R(U)");
     contexte_initialiser(0, 0, &pos);
-    contexte_affecter_nombre(cel("A"), 3.0f);
-    contexte_affecter_nombre(cel("G"), 7.0f);
-    contexte_affecter_nombre(cel("M"), 9.0f);
+    contexte_affecter_nombre(cel("A"), reel_adr(3.0f));
+    contexte_affecter_nombre(cel("G"), reel_adr(7.0f));
+    contexte_affecter_nombre(cel("M"), reel_adr(9.0f));
     /* &P(5,G) en instruction */
-    empiler_ref(idp("P")); pile_empiler_nombre(&pile, 5.0f); empiler_ref(id("G"));
+    empiler_ref(idp("P")); pile_empiler_nombre(&pile, reel_adr(5.0f)); empiler_ref(id("G"));
     pos.ligne = 10; pos.decalage = 6;
     VERIFIER_EGAL(ERR_AUCUNE, contexte_appeler(&pile, 2, RCIM_APPEL_INSTRUCTION, &pos));
     VERIFIER_EGAL(20, pos.ligne);
@@ -355,7 +355,7 @@ int main(void)
     VERIFIER_EGAL(ID_NON_DEFINI, etat("M"));       /* LOCAL non paramètre */
     contexte_resoudre(id("B"), &ref);
     VERIFIER_EGAL(cel("G"), ref.cellule);          /* paramètre référence (IMP-0148, D1) */
-    contexte_affecter_nombre(ref.cellule, 8.0f);
+    contexte_affecter_nombre(ref.cellule, reel_adr(8.0f));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_liberer(id("M")));
     VERIFIER_EGAL(ERR_E_LIBERER_NON_LOCAL, contexte_liberer(id("G")));   /* LSE15 §3-1.2 */
     VERIFIER_EGAL(ERR_E_TABLEAU_PARAMETRE, contexte_declarer_tableau(id("B"), GESTOBJ_HANDLE_NUL));
@@ -367,14 +367,14 @@ int main(void)
     VERIFIER_EGAL(0, contexte_profondeur());
     VERIFIER_EGAL(ERR_E_RETOUR_HORS_PROCEDURE, contexte_retourner(&pile, 0, 0, &pos, &abandon));
     /* erreurs à l'appel, sans modification */
-    empiler_ref(idp("P")); pile_empiler_nombre(&pile, 5.0f);
+    empiler_ref(idp("P")); pile_empiler_nombre(&pile, reel_adr(5.0f));
     VERIFIER_EGAL(ERR_E_NOMBRE_PARAMETRES, contexte_appeler(&pile, 1, 0, &pos));
     VERIFIER_EGAL(2, pile.sommet);
     pile_ramener(&pile, 0);
     empiler_ref(idp("Q"));
     VERIFIER_EGAL(ERR_E_PROCEDURE_NON_DECLAREE, contexte_appeler(&pile, 0, 0, &pos));
     pile_ramener(&pile, 0);
-    empiler_ref(idp("P")); pile_empiler_nombre(&pile, 5.0f); pile_empiler_nombre(&pile, 6.0f);
+    empiler_ref(idp("P")); pile_empiler_nombre(&pile, reel_adr(5.0f)); pile_empiler_nombre(&pile, reel_adr(6.0f));
     VERIFIER_EGAL(ERR_E_PARAMETRE_REFERENCE, contexte_appeler(&pile, 2, 0, &pos));   /* 72 */
     VERIFIER(valeur("A") == 3.0f);
     VERIFIER_EGAL(0, contexte_profondeur());
@@ -384,12 +384,12 @@ int main(void)
     VERIFIER_EGAL(ERR_AUCUNE, contexte_appeler(&pile, 2, 0, &pos));
     VERIFIER_EGAL(ID_PARAMETRE_SANS_VALEUR, etat("A"));
     VERIFIER_EGAL(ERR_E_PARAMETRE_SANS_VALEUR, contexte_lire_nombre(cel("A"), USAGE_CALCUL, &v));
-    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("A"), 1.0f));
+    VERIFIER_EGAL(ERR_AUCUNE, contexte_affecter_nombre(cel("A"), reel_adr(1.0f)));
     contexte_retourner(&pile, 0, 0, &pos, &abandon);
     VERIFIER(valeur("A") == 3.0f);
     /* RESULTAT en expression, résultat lu avant la restauration */
-    contexte_affecter_nombre(cel("N"), 100.0f);
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 4.0f);
+    contexte_affecter_nombre(cel("N"), reel_adr(100.0f));
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(4.0f));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_appeler(&pile, 1, RCIM_APPEL_EXPRESSION, &pos));
     VERIFIER(valeur("N") == 4.0f);
     empiler_ref(id("N"));
@@ -398,28 +398,28 @@ int main(void)
     VERIFIER(valeur("N") == 100.0f);
     pile_ramener(&pile, 0);
     /* récursivité : deux niveaux de N (LSE15 §7-6) */
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 7.0f);
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(7.0f));
     contexte_appeler(&pile, 1, RCIM_APPEL_EXPRESSION, &pos);
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 6.0f);
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(6.0f));
     contexte_appeler(&pile, 1, RCIM_APPEL_EXPRESSION, &pos);
     VERIFIER_EGAL(2, contexte_profondeur());
     VERIFIER(valeur("N") == 6.0f);
-    pile_empiler_nombre(&pile, 720.0f);
+    pile_empiler_nombre(&pile, reel_adr(720.0f));
     contexte_retourner(&pile, 1, 0, &pos, &abandon);
     VERIFIER(valeur("N") == 7.0f);
     pile_ramener(&pile, 0);
-    pile_empiler_nombre(&pile, 5040.0f);
+    pile_empiler_nombre(&pile, reel_adr(5040.0f));
     contexte_retourner(&pile, 1, 0, &pos, &abandon);
     VERIFIER(valeur("N") == 100.0f);
     pile_ramener(&pile, 0);
     /* sorties contraires à la position d'appel (RX2) */
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 1.0f);
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_appeler(&pile, 1, RCIM_APPEL_INSTRUCTION, &pos);
-    pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(1.0f));
     VERIFIER_EGAL(ERR_E_RESULTAT_SOUS_PROGRAMME, contexte_retourner(&pile, 1, 0, &pos, &abandon));
     pile_ramener(&pile, 0);
     VERIFIER_EGAL(ERR_AUCUNE, contexte_retourner(&pile, 0, 0, &pos, &abandon));
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 1.0f);
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_appeler(&pile, 1, RCIM_APPEL_EXPRESSION, &pos);
     VERIFIER_EGAL(ERR_E_RETOUR_DANS_FONCTION, contexte_retourner(&pile, 0, 0, &pos, &abandon));
     VERIFIER_EGAL(ERR_E_LIGNE_INEXISTANTE, contexte_retourner(&pile, 0, 99, &pos, &abandon));
@@ -450,22 +450,22 @@ int main(void)
     /* --- référence vers un nom masqué par un LOCAL (D1, constat sur LSE 8086) ---
        10 A_1;&P(A);AFFICHER A  /  PROCEDURE &P(B) LOCAL A;A_2;B_3;RETOUR : 3 */
     entrer("80 PROCEDURE &PA(B) LOCAL A");
-    contexte_affecter_nombre(cel("A"), 1.0f);
+    contexte_affecter_nombre(cel("A"), reel_adr(1.0f));
     empiler_ref(idp("PA")); empiler_ref(id("A"));
     VERIFIER_EGAL(ERR_AUCUNE, contexte_appeler(&pile, 1, 0, &pos));
     VERIFIER_EGAL(ID_NON_DEFINI, etat("A"));                     /* case locale neuve */
-    contexte_affecter_nombre(cel("A"), 2.0f);                    /* A_2 : case locale */
+    contexte_affecter_nombre(cel("A"), reel_adr(2.0f));                    /* A_2 : case locale */
     contexte_resoudre(id("B"), &ref);
-    contexte_affecter_nombre(ref.cellule, 3.0f);                 /* B_3 : case globale de A */
+    contexte_affecter_nombre(ref.cellule, reel_adr(3.0f));                 /* B_3 : case globale de A */
     VERIFIER(valeur("A") == 2.0f);
     contexte_retourner(&pile, 0, 0, &pos, &abandon);
     VERIFIER(valeur("A") == 3.0f);                               /* LSE 8086 : 3 */
 
     /* --- boucle dans une procédure, détruite au retour (IMP-0152) ------------- */
-    empiler_ref(idp("F")); pile_empiler_nombre(&pile, 1.0f);
+    empiler_ref(idp("F")); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_appeler(&pile, 1, RCIM_APPEL_INSTRUCTION, &pos);
     d.ligne = 50; d.decalage = 9;
-    pile_empiler_nombre(&pile, 60.0f); pile_empiler_nombre(&pile, 1.0f);
+    pile_empiler_nombre(&pile, reel_adr(60.0f)); pile_empiler_nombre(&pile, reel_adr(1.0f));
     contexte_ouvrir_boucle(&pile, id("I"), &d);
     VERIFIER_EGAL(1, contexte_nb_boucles());
     contexte_retourner(&pile, 0, 0, &pos, &abandon);
@@ -483,7 +483,7 @@ int main(void)
         pile_initialiser(&q);
         for (i = 0; i < 12000u && n == ERR_AUCUNE; i++) {
             donnees_nombre_entier((long) i, &v);
-            n = pile_empiler_nombre_exact(&q, &v);
+            n = pile_empiler_nombre(&q, &v);
         }
         VERIFIER(n == ERR_E_MEMOIRE_SATUREE && q.sommet == 9362u);
         for (i = 0; i < q.sommet; i++) {

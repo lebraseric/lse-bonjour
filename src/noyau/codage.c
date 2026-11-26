@@ -4,6 +4,7 @@
    IV: IV-IF-0004 (décompiler), IV-IF-0005, IV-IF-0006
    IMP: IMP-0259 (format des enregistrements), IMP-0260 (DECODER), IMP-0261
         (ENCODER), IMP-0278 (« $ »)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_codage.c, tests/composants/composants_moniteur.c
    Spécification : chapitre Bibliothécaire et fichiers §7 quinquies ; INRDP75,
    5e partie, §4 ; LSE15 §9-3. Segment "codage". */

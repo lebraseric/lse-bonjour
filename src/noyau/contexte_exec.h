@@ -45,10 +45,9 @@ NatureErreur contexte_resoudre(unsigned int id, ReferenceResolue *r);
 NatureErreur contexte_entree(unsigned int cellule, EntreeEnvironnement *copie);
 NatureErreur contexte_lire_nombre(unsigned int cellule, UsageLecture usage, float *v);
 NatureErreur contexte_lire_chaine(unsigned int cellule, UsageLecture usage, ChaineSurPile *c);
-NatureErreur contexte_affecter_nombre(unsigned int cellule, float v);
 /* Par adresse : aucune conversion au format étendu de SANE (IMP-0244 ;
-   audit du code, AP-07). */
-NatureErreur contexte_affecter_nombre_exact(unsigned int cellule, const float *v);
+   audit du code, AP-07 ; IMP-0286). */
+NatureErreur contexte_affecter_nombre(unsigned int cellule, const float *v);
 /* Prend possession de objet en cas de succès ; sinon il reste à l'appelant. */
 NatureErreur contexte_affecter_chaine(unsigned int cellule, HandleObjet objet);
 /* Déclarations : id est l'identificateur écrit, non résolu.

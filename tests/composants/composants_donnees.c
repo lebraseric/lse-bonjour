@@ -41,7 +41,7 @@ static int egal(const ChaineSurPile *c, const char *attendu)
 static int nombre(float v, unsigned char type, unsigned char e, unsigned char d, const char *attendu)
 {
     char s[300];
-    donnees_ecrire_nombre(v, type, e, d, s);
+    donnees_ecrire_nombre(reel_adr(v), type, e, d, s);
     if (strcmp(s, attendu) != 0) { printf("  nombre [%s], attendu [%s]\n", s, attendu); return 0; }
     return 1;
 }
@@ -97,48 +97,48 @@ int main(void)
 
     /* --- SCH (LSE15 §4-4.2) ------------------------------------------------- */
     a = ch("ABCD");
-    VERIFIER(donnees_sch(&a, 2, NULL, 2, &r, &d) == ERR_AUCUNE && egal(&r, "BC") && d == 4.0f);
-    VERIFIER(donnees_sch(&a, 2, NULL, 0, &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 2.0f);
-    VERIFIER(donnees_sch(&a, 3, NULL, 4, &r, &d) == ERR_AUCUNE && egal(&r, "CD") && d == 5.0f);
-    VERIFIER_EGAL(ERR_E_LONGUEUR_NEGATIVE, donnees_sch(&a, 2, NULL, -1, &r, &d));
-    VERIFIER_EGAL(ERR_E_POSITION_AU_DELA, donnees_sch(&a, 6, NULL, 1, &r, &d));      /* RX6 */
-    VERIFIER_EGAL(ERR_E_POSITION_ERRONEE, donnees_sch(&a, 0, NULL, 1, &r, &d));
-    VERIFIER(donnees_sch(&a, 5, NULL, 1, &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 5.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(2), NULL, reel_adr(2), &r, &d) == ERR_AUCUNE && egal(&r, "BC") && d == 4.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(2), NULL, reel_adr(0), &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 2.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(3), NULL, reel_adr(4), &r, &d) == ERR_AUCUNE && egal(&r, "CD") && d == 5.0f);
+    VERIFIER_EGAL(ERR_E_LONGUEUR_NEGATIVE, donnees_sch(&a, reel_adr(2), NULL, reel_adr(-1), &r, &d));
+    VERIFIER_EGAL(ERR_E_POSITION_AU_DELA, donnees_sch(&a, reel_adr(6), NULL, reel_adr(1), &r, &d));      /* RX6 */
+    VERIFIER_EGAL(ERR_E_POSITION_ERRONEE, donnees_sch(&a, reel_adr(0), NULL, reel_adr(1), &r, &d));
+    VERIFIER(donnees_sch(&a, reel_adr(5), NULL, reel_adr(1), &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 5.0f);
     objets_liberer(a.objet);
     a = ch(" ABC "); g = ch(" ");
-    VERIFIER(donnees_sch(&a, 2, &g, 0, &r, &d) == ERR_AUCUNE && egal(&r, "ABC") && d == 5.0f);
-    VERIFIER(donnees_sch(&a, 1, &g, 0, &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 1.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(2), &g, reel_adr(0), &r, &d) == ERR_AUCUNE && egal(&r, "ABC") && d == 5.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(1), &g, reel_adr(0), &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 1.0f);
     objets_liberer(a.objet); objets_liberer(g.objet);
     a = ch(" ABC.D"); g = ch(";.");
-    VERIFIER(donnees_sch(&a, 1, &g, 0, &r, &d) == ERR_AUCUNE && egal(&r, " ABC") && d == 5.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(1), &g, reel_adr(0), &r, &d) == ERR_AUCUNE && egal(&r, " ABC") && d == 5.0f);
     objets_liberer(g.objet); g = ch("Q");
-    VERIFIER(donnees_sch(&a, 2, &g, 0, &r, &d) == ERR_AUCUNE && egal(&r, "ABC.D") && d == 7.0f);
+    VERIFIER(donnees_sch(&a, reel_adr(2), &g, reel_adr(0), &r, &d) == ERR_AUCUNE && egal(&r, "ABC.D") && d == 7.0f);
     objets_liberer(a.objet); objets_liberer(g.objet);
 
     /* --- GRL ------------------------------------------------------------------ */
     a = ch(" JE  SUIS,DONC");
-    VERIFIER(donnees_grl(&a, 1, &r, &d) == ERR_AUCUNE && egal(&r, "JE") && d == 4.0f);
-    VERIFIER(donnees_grl(&a, 4, &r, &d) == ERR_AUCUNE && egal(&r, "SUIS") && d == 10.0f);
-    VERIFIER(donnees_grl(&a, 10, &r, &d) == ERR_AUCUNE && egal(&r, "DONC") && d == 15.0f);
-    VERIFIER(donnees_grl(&a, 15, &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 15.0f);   /* IMP-0212 */
+    VERIFIER(donnees_grl(&a, reel_adr(1), &r, &d) == ERR_AUCUNE && egal(&r, "JE") && d == 4.0f);
+    VERIFIER(donnees_grl(&a, reel_adr(4), &r, &d) == ERR_AUCUNE && egal(&r, "SUIS") && d == 10.0f);
+    VERIFIER(donnees_grl(&a, reel_adr(10), &r, &d) == ERR_AUCUNE && egal(&r, "DONC") && d == 15.0f);
+    VERIFIER(donnees_grl(&a, reel_adr(15), &r, &d) == ERR_AUCUNE && egal(&r, "") && d == 15.0f);   /* IMP-0212 */
     /* PTR : position de fin de SCH ou de GRL */
-    VERIFIER(donnees_ptr(&a, 4, 0, NULL, 0, &v) == ERR_AUCUNE && v == 10.0f);
-    VERIFIER(donnees_ptr(&a, 2, 1, NULL, 2, &v) == ERR_AUCUNE && v == 4.0f);
+    VERIFIER(donnees_ptr(&a, reel_adr(4), 0, NULL, reel_adr(0), &v) == ERR_AUCUNE && v == 10.0f);
+    VERIFIER(donnees_ptr(&a, reel_adr(2), 1, NULL, reel_adr(2), &v) == ERR_AUCUNE && v == 4.0f);
     objets_liberer(a.objet);
 
     /* --- CCA, EQC, LGR -------------------------------------------------------- */
-    VERIFIER(donnees_cca(3.125f, &r) == ERR_AUCUNE && egal(&r, "3.125"));
-    VERIFIER(donnees_cca(-3.0f, &r) == ERR_AUCUNE && egal(&r, "-3"));
-    VERIFIER(donnees_cca(10500000.0f, &r) == ERR_AUCUNE && egal(&r, "1.05E+07"));      /* IMP-0211 */
-    VERIFIER(donnees_cca(2.0f / 3.0f, &r) == ERR_AUCUNE && egal(&r, "0.6666667"));   /* G4 */
-    VERIFIER(donnees_eqc(65, &r) == ERR_AUCUNE && egal(&r, "A"));
-    VERIFIER_EGAL(ERR_AUCUNE, donnees_eqc(200, &r)); objets_liberer(r.objet);
+    VERIFIER(donnees_cca(reel_adr(3.125f), &r) == ERR_AUCUNE && egal(&r, "3.125"));
+    VERIFIER(donnees_cca(reel_adr(-3.0f), &r) == ERR_AUCUNE && egal(&r, "-3"));
+    VERIFIER(donnees_cca(reel_adr(10500000.0f), &r) == ERR_AUCUNE && egal(&r, "1.05E+07"));      /* IMP-0211 */
+    VERIFIER(donnees_cca(reel_adr(2.0f / 3.0f), &r) == ERR_AUCUNE && egal(&r, "0.6666667"));   /* G4 */
+    VERIFIER(donnees_eqc(reel_adr(65), &r) == ERR_AUCUNE && egal(&r, "A"));
+    VERIFIER_EGAL(ERR_AUCUNE, donnees_eqc(reel_adr(200), &r)); objets_liberer(r.objet);
     configuration_session.profil = PROFIL_T1600_V4;
-    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(130, &r));                       /* INRDP75 l. 1426 */
+    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(reel_adr(130), &r));                       /* INRDP75 l. 1426 */
     configuration_session.profil = PROFIL_T1600_F4;                                   /* IMP-0276 */
-    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(130, &r));
+    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(reel_adr(130), &r));
     configuration_session.profil = PROFIL_MITRA15_V8;
-    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(-1, &r));
+    VERIFIER_EGAL(ERR_E_EQC_HORS_BORNES, donnees_eqc(reel_adr(-1), &r));
     a = ch("LA"); b = ch(" CHAINE");
     donnees_concatener(&a, &b, &r);
     VERIFIER_EGAL(9, r.longueur);
@@ -146,50 +146,50 @@ int main(void)
 
     /* --- POS ----------------------------------------------------------------- */
     a = ch("CABCABD"); g = ch("AB");
-    VERIFIER(donnees_pos(&a, 1, &g, &v) == ERR_AUCUNE && v == 2.0f);
-    VERIFIER(donnees_pos(&a, 3, &g, &v) == ERR_AUCUNE && v == 5.0f);
+    VERIFIER(donnees_pos(&a, reel_adr(1), &g, &v) == ERR_AUCUNE && v == 2.0f);
+    VERIFIER(donnees_pos(&a, reel_adr(3), &g, &v) == ERR_AUCUNE && v == 5.0f);
     objets_liberer(g.objet); g = ch("ABC");
-    VERIFIER(donnees_pos(&a, 3, &g, &v) == ERR_AUCUNE && v == 0.0f);
+    VERIFIER(donnees_pos(&a, reel_adr(3), &g, &v) == ERR_AUCUNE && v == 0.0f);
     objets_liberer(g.objet); g = ch("");
-    VERIFIER(donnees_pos(&a, 4, &g, &v) == ERR_AUCUNE && v == 4.0f);                 /* Cγ vide */
+    VERIFIER(donnees_pos(&a, reel_adr(4), &g, &v) == ERR_AUCUNE && v == 4.0f);                 /* Cγ vide */
     objets_liberer(a.objet); objets_liberer(g.objet);
 
     /* --- CNB ----------------------------------------------------------------- */
     a = ch("23 OU 6");
-    VERIFIER(donnees_cnb(&a, 1, &v, &d) == ERR_AUCUNE && v == 23.0f && d == 3.0f);
-    VERIFIER(donnees_cnb(&a, 6, &v, &d) == ERR_AUCUNE && v == 6.0f && d == 8.0f);
+    VERIFIER(donnees_cnb(&a, reel_adr(1), &v, &d) == ERR_AUCUNE && v == 23.0f && d == 3.0f);
+    VERIFIER(donnees_cnb(&a, reel_adr(6), &v, &d) == ERR_AUCUNE && v == 6.0f && d == 8.0f);
     objets_liberer(a.objet);
     a = ch("   -33.14E+05 A");
-    VERIFIER(donnees_cnb(&a, 1, &v, &d) == ERR_AUCUNE && v == -3314000.0f && d == 14.0f);
-    VERIFIER(donnees_cnb(&a, 7, &v, &d) == ERR_AUCUNE && v == 0.0f && d == 7.0f);
+    VERIFIER(donnees_cnb(&a, reel_adr(1), &v, &d) == ERR_AUCUNE && v == -3314000.0f && d == 14.0f);
+    VERIFIER(donnees_cnb(&a, reel_adr(7), &v, &d) == ERR_AUCUNE && v == 0.0f && d == 7.0f);
     objets_liberer(a.objet);
     a = ch("34E 3");
-    VERIFIER(donnees_cnb(&a, 2, &v, &d) == ERR_AUCUNE && v == 4.0f && d == 3.0f);
+    VERIFIER(donnees_cnb(&a, reel_adr(2), &v, &d) == ERR_AUCUNE && v == 4.0f && d == 3.0f);
     objets_liberer(a.objet);
     a = ch("1E99");
-    VERIFIER(donnees_cnb(&a, 1, &v, NULL) == ERR_AUCUNE && v == FLT_MAX);            /* LSE15 */
+    VERIFIER(donnees_cnb(&a, reel_adr(1), &v, NULL) == ERR_AUCUNE && v == FLT_MAX);            /* LSE15 */
     objets_liberer(a.objet);
 
     /* --- EQN, SKP ------------------------------------------------------------ */
     a = ch("A");
-    VERIFIER(donnees_eqn(&a, 1, &v) == ERR_AUCUNE && v == 65.0f);
-    VERIFIER(donnees_eqn(&a, 2, &v) == ERR_AUCUNE && v == -1.0f);
-    VERIFIER_EGAL(ERR_E_POSITION_EQN, donnees_eqn(&a, 3, &v));
+    VERIFIER(donnees_eqn(&a, reel_adr(1), &v) == ERR_AUCUNE && v == 65.0f);
+    VERIFIER(donnees_eqn(&a, reel_adr(2), &v) == ERR_AUCUNE && v == -1.0f);
+    VERIFIER_EGAL(ERR_E_POSITION_EQN, donnees_eqn(&a, reel_adr(3), &v));
     objets_liberer(a.objet);
     a = ch("+- A");
-    VERIFIER(donnees_eqn(&a, 3, &v) == ERR_AUCUNE && v == 32.0f);
+    VERIFIER(donnees_eqn(&a, reel_adr(3), &v) == ERR_AUCUNE && v == 32.0f);
     objets_liberer(a.objet);
     a = ch("   3 "); g = ch(" ");
-    VERIFIER(donnees_skp(&a, 1, &g, &v) == ERR_AUCUNE && v == 4.0f);
+    VERIFIER(donnees_skp(&a, reel_adr(1), &g, &v) == ERR_AUCUNE && v == 4.0f);
     objets_liberer(a.objet); objets_liberer(g.objet);
     a = ch(" . ;H"); g = ch(" ;.");
-    VERIFIER(donnees_skp(&a, 1, &g, &v) == ERR_AUCUNE && v == 5.0f);
+    VERIFIER(donnees_skp(&a, reel_adr(1), &g, &v) == ERR_AUCUNE && v == 5.0f);
     objets_liberer(a.objet);
     a = ch("ABC");
-    VERIFIER(donnees_skp(&a, 1, &g, &v) == ERR_AUCUNE && v == 1.0f);
+    VERIFIER(donnees_skp(&a, reel_adr(1), &g, &v) == ERR_AUCUNE && v == 1.0f);
     objets_liberer(a.objet); objets_liberer(g.objet);
     a = ch("423 AB");
-    VERIFIER(donnees_skp(&a, 1, NULL, &v) == ERR_AUCUNE && v == 5.0f);
+    VERIFIER(donnees_skp(&a, reel_adr(1), NULL, &v) == ERR_AUCUNE && v == 5.0f);
     objets_liberer(a.objet);
 
     /* --- écriture des nombres : table de LSE15 §6-2.3 ------------------------ */
@@ -212,11 +212,11 @@ int main(void)
         char s[300];
         unsigned int i;
         int propre = 1;
-        donnees_ecrire_nombre(1.0e20f, RCIM_DESC_F, 30, 2, s);
+        donnees_ecrire_nombre(reel_adr(1.0e20f), RCIM_DESC_F, 30, 2, s);
         VERIFIER(strlen(s) == 33);
         for (i = 0; s[i] != '\0'; i++)
             if (!(s[i] == ' ' || s[i] == '.' || (s[i] >= '0' && s[i] <= '9'))) propre = 0;
-        donnees_ecrire_nombre(3.0e38f, RCIM_DESC_F, 45, 0, s);
+        donnees_ecrire_nombre(reel_adr(3.0e38f), RCIM_DESC_F, 45, 0, s);
         for (i = 0; s[i] != '\0'; i++)
             if (!(s[i] == ' ' || (s[i] >= '0' && s[i] <= '9'))) propre = 0;
         VERIFIER(propre);
@@ -236,40 +236,40 @@ int main(void)
     VERIFIER(nombre(25.0f, RCIM_DESC_E, 4, 0, "   3E+01"));
 
     /* --- tableaux (IMP-0210) -------------------------------------------------- */
-    VERIFIER_EGAL(ERR_AUCUNE, donnees_creer_tableau(2, 3, 2, &h));
+    VERIFIER_EGAL(ERR_AUCUNE, donnees_creer_tableau(2, reel_adr(3), reel_adr(2), &h));
     VERIFIER(donnees_tableau_bornes(h, &dims, &d1, &d2) == ERR_AUCUNE && dims == 2 && d1 == 3 && d2 == 2);
-    VERIFIER(donnees_rang(h, 2, 2, 1, &rang) == ERR_AUCUNE && rang == 2);    /* ligne par ligne */
-    VERIFIER(donnees_rang(h, 2, 3, 2, &rang) == ERR_AUCUNE && rang == 5);
-    VERIFIER(donnees_rang(h, 2, 1.4f, 1.6f, &rang) == ERR_AUCUNE && rang == 1);   /* arrondi */
-    VERIFIER_EGAL(ERR_E_NOMBRE_INDICES, donnees_rang(h, 1, 1, 0, &rang));
-    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, 0.4f, 1, &rang));
-    VERIFIER_EGAL(ERR_E_INDICE_TROP_GRAND, donnees_rang(h, 2, 4, 1, &rang));
+    VERIFIER(donnees_rang(h, 2, reel_adr(2), reel_adr(1), &rang) == ERR_AUCUNE && rang == 2);    /* ligne par ligne */
+    VERIFIER(donnees_rang(h, 2, reel_adr(3), reel_adr(2), &rang) == ERR_AUCUNE && rang == 5);
+    VERIFIER(donnees_rang(h, 2, reel_adr(1.4f), reel_adr(1.6f), &rang) == ERR_AUCUNE && rang == 1);   /* arrondi */
+    VERIFIER_EGAL(ERR_E_NOMBRE_INDICES, donnees_rang(h, 1, reel_adr(1), reel_adr(0), &rang));
+    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, reel_adr(0.4f), reel_adr(1), &rang));
+    VERIFIER_EGAL(ERR_E_INDICE_TROP_GRAND, donnees_rang(h, 2, reel_adr(4), reel_adr(1), &rang));
     /* indice entier exact pris tel quel, les autres arrondis (IMP-0244 ; audit du code, AP-02) */
-    VERIFIER(donnees_rang(h, 2, 2.5f, 1, &rang) == ERR_AUCUNE && rang == 4);    /* moitié vers le haut */
-    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, -2, 1, &rang));
-    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, -0.0f, 1, &rang));
-    VERIFIER_EGAL(ERR_E_INDICE_TROP_GRAND, donnees_rang(h, 2, 16777215.0f, 1, &rang));
+    VERIFIER(donnees_rang(h, 2, reel_adr(2.5f), reel_adr(1), &rang) == ERR_AUCUNE && rang == 4);    /* moitié vers le haut */
+    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, reel_adr(-2), reel_adr(1), &rang));
+    VERIFIER_EGAL(ERR_E_INDICE_NUL, donnees_rang(h, 2, reel_adr(-0.0f), reel_adr(1), &rang));
+    VERIFIER_EGAL(ERR_E_INDICE_TROP_GRAND, donnees_rang(h, 2, reel_adr(16777215.0f), reel_adr(1), &rang));
     VERIFIER_EGAL(ERR_E_ELEMENT_SANS_VALEUR, donnees_lire_element(h, 5, &v));
-    VERIFIER_EGAL(ERR_AUCUNE, donnees_ecrire_element(h, 5, 3.71f));
+    VERIFIER_EGAL(ERR_AUCUNE, donnees_ecrire_element(h, 5, reel_adr(3.71f)));
     attendu = 3.71f;              /* constante rangée en float : ORCA/C garde sinon la précision étendue */
     VERIFIER(donnees_lire_element(h, 5, &v) == ERR_AUCUNE && v == attendu);
     VERIFIER_EGAL(ERR_E_ELEMENT_SANS_VALEUR, donnees_lire_element(h, 4, &v));
     VERIFIER(donnees_copier(h, &h2) == ERR_AUCUNE && donnees_lire_element(h2, 5, &v) == ERR_AUCUNE
              && v == attendu);
     objets_liberer(h); objets_liberer(h2);
-    VERIFIER(donnees_creer_tableau(1, 5.5f, 0, &h) == ERR_AUCUNE
+    VERIFIER(donnees_creer_tableau(1, reel_adr(5.5f), reel_adr(0), &h) == ERR_AUCUNE
              && donnees_tableau_bornes(h, &dims, &d1, &d2) == ERR_AUCUNE && d1 == 6 && d2 == 1);
-    VERIFIER_EGAL(ERR_E_NOMBRE_INDICES, donnees_rang(h, 2, 1, 1, &rang));
+    VERIFIER_EGAL(ERR_E_NOMBRE_INDICES, donnees_rang(h, 2, reel_adr(1), reel_adr(1), &rang));
     objets_liberer(h);
-    VERIFIER_EGAL(ERR_E_DIMENSION_NULLE, donnees_creer_tableau(1, 0, 0, &h));
-    VERIFIER_EGAL(ERR_E_DIMENSION_NULLE, donnees_creer_tableau(2, 3, -1, &h));
-    VERIFIER_EGAL(ERR_E_TABLEAU_TROP_GRAND, donnees_creer_tableau(2, 300, 300, &h));
+    VERIFIER_EGAL(ERR_E_DIMENSION_NULLE, donnees_creer_tableau(1, reel_adr(0), reel_adr(0), &h));
+    VERIFIER_EGAL(ERR_E_DIMENSION_NULLE, donnees_creer_tableau(2, reel_adr(3), reel_adr(-1), &h));
+    VERIFIER_EGAL(ERR_E_TABLEAU_TROP_GRAND, donnees_creer_tableau(2, reel_adr(300), reel_adr(300), &h));
 
     /* image d'un tableau relue par CHARGER : en-tête contrôlé (audit du code, AC-23) */
     {
         static unsigned char img[64];
         unsigned long lg;
-        VERIFIER(donnees_creer_tableau(2, 3, 4, &h) == ERR_AUCUNE);
+        VERIFIER(donnees_creer_tableau(2, reel_adr(3), reel_adr(4), &h) == ERR_AUCUNE);
         lg = objets_longueur(h);                               /* 6 + 2 + 4 × 12 */
         VERIFIER(lg == 56 && objets_copier(h, 0, img, (unsigned int) lg));
         objets_liberer(h);

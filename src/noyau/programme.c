@@ -5,6 +5,7 @@
    IMP: IMP-0106, IMP-0147, IMP-0176, IMP-0204 (table), IMP-0205 (interface),
         IMP-0206 (effacement), IMP-0207 (compteur), IMP-0243 (premier octet
         copié sans verrouillage)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_programme.c
    Spécification : chapitre Programme courant §2 à §6. */
 

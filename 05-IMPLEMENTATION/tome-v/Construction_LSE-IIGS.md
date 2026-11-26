@@ -127,6 +127,8 @@ Le chapitre Organisation du dépôt affecte un segment ORCA/C à chaque fichier 
 
 **Défaut constaté du bit 5 (2026-10-23).** Sous `#pragma debug` avec le bit 5 (profil `dev`) (contrôle des pointeurs nuls), une incrémentation de pointeur écrite `p++` en instruction, y compris dans la clause d'avancement d'un `for`, provoque un arrêt (`BRK`) sous Golden Gate, même lorsque le pointeur n'est pas nul ; les formes `p = p + 1` et l'accès par indice `p[i]` fonctionnent. Règle de codage : dans `src/` et `tests/`, un parcours de tableau s'écrit par indice ; un pointeur n'est jamais incrémenté par `++` en instruction. L'incrémentation à l'intérieur d'une expression (`*p++`) n'a pas montré le défaut, mais n'est pas recherchée.
 
+**Défaut constaté des littéraux composés (2026-11-26).** Une fonction qui contient un littéral composé (`&(float){1.0f}`, C99) s'arrête à l'exécution (`BRK 00` à l'adresse 3) sous Golden Gate dès que le bit 1 (débogage source) ou le bit 3 (trace) de `#pragma debug` est mis, c'est-à-dire dans le profil `dev` ; sous `debug 1` (profil `cible`), elle fonctionne. Le défaut ne se montre pas sur tout essai réduit (une fonction de trois lignes passe) : il a été établi sur la suite `composants_decompilateur`, en ne changeant que la valeur de `#pragma debug` (plantage sous 43, 41, 35, 11, 9 et 3 ; succès sous 1) et en remplaçant les littéraux composés par des variables (succès sous 43). Règle de codage : aucun littéral composé dans `src/` ni dans `tests/`. Les suites passent un réel par adresse au moyen de `reel_adr` (`tests/commun/verif.h`), qui rend l'adresse d'une copie prise dans une réserve tournante de 16 places.
+
 ---
 
 ## 5 bis. Pile du 65816

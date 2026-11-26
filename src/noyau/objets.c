@@ -8,6 +8,7 @@
         blocs), IMP-0163 (libération d'un bloc vide), IMP-0194 (objet de
         longueur nulle), IMP-0243 (accès sans verrouillage), IMP-0270 (fin
         de session)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_objets.c
    Spécification : Gestionnaire d'objets §5 à §11. */
 

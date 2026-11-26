@@ -99,7 +99,7 @@ static ResultatDecompilation fabriquee(const unsigned char *o, unsigned int n)
 static int reel(float v, const char *attendu)
 {
     char s[16];
-    decompilateur_ecrire_reel(v, s);
+    decompilateur_ecrire_reel(reel_adr(v), s);
     if (strcmp(s, attendu) != 0) {
         printf("  reel : [%s], attendu [%s]\n", s, attendu);
         return 0;
@@ -129,7 +129,7 @@ static unsigned int echantillon_reels(void)
             v = strtod(source, NULL);
             if (v > FLT_MAX || v < FLT_MIN) continue;
             f = (float) v;
-            decompilateur_ecrire_reel(f, s);
+            decompilateur_ecrire_reel(reel_adr(f), s);
             g = (float) strtod(s, NULL);
             if (g != f || strlen(s) > 12) {
                 if (ecarts < 5) printf("  reel %s -> %s\n", source, s);

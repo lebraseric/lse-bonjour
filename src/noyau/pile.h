@@ -62,9 +62,8 @@ void        pile_initialiser(PileEvaluation *p);
 /* Libère les chaînes transitoires restantes et le tableau. */
 void        pile_liberer(PileEvaluation *p);
 NatureErreur pile_empiler(PileEvaluation *p, const ElementPile *e);
-NatureErreur pile_empiler_nombre(PileEvaluation *p, float v);
-/* Même effet, nombre passé par adresse, sans conversion SANE (IMP-0244). */
-NatureErreur pile_empiler_nombre_exact(PileEvaluation *p, const float *v);
+/* Nombre passé par adresse, sans conversion SANE (IMP-0244, IMP-0286). */
+NatureErreur pile_empiler_nombre(PileEvaluation *p, const float *v);
 NatureErreur pile_empiler_reference(PileEvaluation *p, const ReferenceResolue *r);
 /* Copie de l'élément à la profondeur donnée (0 : sommet) ; 0 si absent. */
 int         pile_lire(const PileEvaluation *p, unsigned int profondeur, ElementPile *copie);

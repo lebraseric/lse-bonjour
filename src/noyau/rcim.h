@@ -13,6 +13,7 @@
 #define LSE_RCIM_H
 
 #include "../../src/noyau/objets.h"
+#include "../../src/interfaces/cible.h"   /* ReelLarge (IMP-0286) */
 
 typedef unsigned char TagRCIM;   /* bits 7-6 : catégorie ; bits 5-0 : sous-code */
 
@@ -167,11 +168,12 @@ int rcim_ecrire_tag_id(TamponRCIM *t, TagRCIM tag, unsigned int id);  /* charge 
 /* Constante entière, dans le plus petit sous-format (fiche §2) ; au-delà de
    s16, réel. */
 int rcim_ecrire_entier(TamponRCIM *t, long valeur);
-int rcim_ecrire_reel(TamponRCIM *t, float valeur);
+int rcim_ecrire_reel(TamponRCIM *t, const float *valeur);
 /* Réels du profil T1600 (IMP-0280) : *z arrondi à 23 bits significatifs,
    la demie en s'éloignant de zéro ; le résultat tient dans un float sans
-   nouvel arrondi. Infini et NaN inchangés. */
-void rcim_arrondir_23(long double *z);
+   nouvel arrondi. Infini et NaN inchangés. ReelLarge est le format
+   intermédiaire de la cible (IMP-0286, R-02). */
+void rcim_arrondir_23(ReelLarge *z);
 int rcim_ecrire_chaine_en_ligne(TamponRCIM *t, const unsigned char *texte, unsigned int longueur);
 int rcim_ecrire_chaine_index(TamponRCIM *t, unsigned int index);
 int rcim_ecrire_reference(TamponRCIM *t, unsigned int id);
@@ -228,6 +230,6 @@ int rcim_sequence_conforme(const unsigned char *base, unsigned int longueur,
 /* Lecture d'un champ de plusieurs octets, octet de poids faible en tête (IMP-0184). */
 unsigned int rcim_lire_u16(const unsigned char *p);
 int          rcim_lire_s16(const unsigned char *p);
-float        rcim_lire_reel(const unsigned char *p);
+void         rcim_lire_reel(const unsigned char *p, float *r);
 
 #endif

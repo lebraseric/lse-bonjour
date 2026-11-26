@@ -144,7 +144,7 @@ int main(void)
       rcim_ecrire_tag(&t, RCIM_CTL_FAIRE_PAS);
       rcim_ecrire_reference(&t, 0); rcim_ecrire_entier(&t, 2); rcim_ecrire_tag(&t, RCIM_OP_PUIS);
       rcim_ecrire_reference(&t, 1); rcim_ecrire_tag(&t, RCIM_OP_SUB); rcim_ecrire_tag(&t, RCIM_OP_ABS);
-      rcim_ecrire_reel(&t, 1E-3f); rcim_ecrire_tag(&t, RCIM_OP_SUP);
+      rcim_ecrire_reel(&t, reel_adr(1E-3f)); rcim_ecrire_tag(&t, RCIM_OP_SUP);
       rcim_ecrire_tag(&t, RCIM_CTL_FAIRE_TANT_QUE);
       VERIFIER(conforme("V8", v, sizeof v, 20)); }
 
@@ -205,7 +205,7 @@ int main(void)
                                         0x02,0x00,0x00,0x80,0x3E, 0xA8,0x00,0x04};
       nouveau();
       rcim_ecrire_reference(&t, 0); rcim_ecrire_reference(&t, 1);
-      rcim_ecrire_entier(&t, 0); rcim_ecrire_entier(&t, 2); rcim_ecrire_reel(&t, 0.25f);
+      rcim_ecrire_entier(&t, 0); rcim_ecrire_entier(&t, 2); rcim_ecrire_reel(&t, reel_adr(0.25f));
       rcim_ecrire_appel(&t, RCIM_APPEL_INSTRUCTION, 4);
       VERIFIER(conforme("V12", v, sizeof v, 6)); }
 
@@ -273,7 +273,11 @@ int main(void)
     VERIFIER_EGAL(RCIM_VAL_ENTIER, octets[9]);
     VERIFIER_EGAL(RCIM_VAL_REEL, octets[12]);
     VERIFIER_EGAL(-32768L, rcim_lire_s16(octets + 10));
-    VERIFIER(rcim_lire_reel(octets + 13) == 32768.0f);
+    {
+        float lu;
+        rcim_lire_reel(octets + 13, &lu);
+        VERIFIER(lu == 32768.0f);
+    }
 
     /* Description étendue (répétition 64 à 99) et description U (fiche §6) */
     nouveau();

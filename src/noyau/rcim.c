@@ -8,6 +8,7 @@
         IMP-0165 (contrôle de place), IMP-0166 (correction différée),
         IMP-0174 (déclaration), IMP-0177 (APPEL), IMP-0184 (ordre des
         octets), IMP-0193 (segment), IMP-0280 (réels de 23 bits)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/representation/representation_rcim.c
    Spécification : RCI-M §4, §9 ; fiche de codage §2 à §7 bis. */
 
@@ -82,19 +83,27 @@ int rcim_ecrire_entier(TamponRCIM *t, long valeur)
         return rcim_ecrire_tag_u8(t, RCIM_VAL_ENTIER_COURT, (unsigned char) (int) valeur);
     if (valeur >= -32768L && valeur <= 32767L)
         return rcim_ecrire_tag_id(t, RCIM_VAL_ENTIER, (unsigned int) (int) valeur);
-    return rcim_ecrire_reel(t, (float) valeur);
+    {
+        float f = (float) valeur;
+        return rcim_ecrire_reel(t, &f);
+    }
 }
+
+/* Deux réalisations, selon le format intermédiaire de la cible (IMP-0286,
+   inventaire R-02) ; elles ajoutent toutes deux la demie unité du 23e bit
+   significatif à l'image de la valeur absolue, puis tronquent. */
+#if LSE_REEL_LARGE_SANE
 
 /* Format étendu de SANE : mantisse de 64 bits à bit entier explicite (mots 0
    à 3, poids faible d'abord), signe et exposant (mot 4). Les 23 bits gardés
    sont le mot 3 et les 7 bits de poids fort du mot 2 ; la demie unité du
    dernier rang gardé est le bit 8 du mot 2 : on l'ajoute, puis on tronque. */
 typedef union {
-    long double  x;
-    unsigned int w[5];
+    long double x;
+    uint16_t    w[5];
 } EtenduRCIM;
 
-void rcim_arrondir_23(long double *z)
+void rcim_arrondir_23(ReelLarge *z)
 {
     EtenduRCIM *e = (EtenduRCIM *) z;
     unsigned int m;
@@ -113,16 +122,32 @@ void rcim_arrondir_23(long double *z)
     e->w[0] = 0;
 }
 
-int rcim_ecrire_reel(TamponRCIM *t, float valeur)
-{
-    /* ORCA/C transmet et conserve un paramètre float au format SANE extended
-       (10 octets) : son adresse ne désigne pas un float IEEE de 4 octets. La
-       valeur est donc d'abord convertie dans une variable locale float. */
-    float f = valeur;
+#else
 
+/* Double IEEE : bit implicite et 52 bits de fraction. Les 23 bits gardés sont
+   le bit implicite et les 22 bits de fraction de poids fort ; la demie unité
+   du dernier rang gardé est le bit 29. Une retenue passe d'elle-même dans
+   l'exposant (2^k suivant). */
+_Static_assert(sizeof(double) == 8, "double IEEE de 8 octets");
+
+void rcim_arrondir_23(ReelLarge *z)
+{
+    uint64_t u;
+
+    memcpy(&u, z, 8);
+    if ((u & 0x7FF0000000000000ull) == 0x7FF0000000000000ull) return;   /* infini, NaN */
+    u += 0x20000000ull;
+    u &= ~(uint64_t) 0x3FFFFFFFull;
+    memcpy(z, &u, 8);
+}
+
+#endif
+
+int rcim_ecrire_reel(TamponRCIM *t, const float *valeur)
+{
     if (!place(t, 5)) return 0;
     poser_u8(t, RCIM_VAL_REEL);
-    poser_texte(t, (const unsigned char *) &f, 4);   /* ordre natif = IMP-0184 */
+    poser_texte(t, (const unsigned char *) valeur, 4);   /* ordre natif = IMP-0184 */
     return 1;
 }
 
@@ -263,14 +288,12 @@ unsigned int rcim_lire_u16(const unsigned char *p)
 
 int rcim_lire_s16(const unsigned char *p)
 {
-    return (int) rcim_lire_u16(p);
+    return (int) (int16_t) rcim_lire_u16(p);     /* signe sur 16 bits, toute cible (T-05) */
 }
 
-float rcim_lire_reel(const unsigned char *p)
+void rcim_lire_reel(const unsigned char *p, float *r)
 {
-    float f;
-    memcpy(&f, p, 4);
-    return f;
+    memcpy(r, p, 4);
 }
 
 unsigned int rcim_longueur_element(const unsigned char *base, unsigned int longueur,

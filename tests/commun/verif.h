@@ -58,4 +58,19 @@ static const char *verif_nom_suite = "";
         return (int) (verif_nb_echecs > 255 ? 255 : verif_nb_echecs);      \
     } while (0)
 
+/* Réel passé par adresse aux interfaces du noyau (IMP-0286, inventaire R-01) :
+   adresse d'une copie de x, prise dans une réserve tournante de 16 places, de
+   sorte que plusieurs arguments d'un même appel restent distincts. Les suites
+   n'emploient pas de littéral composé : sous ORCA/C 2.2.1, une fonction qui en
+   contient plante à l'exécution dès que le bit 1 ou le bit 3 de #pragma debug
+   est mis (profil dev ; constaté le 2026-11-26). */
+static const float *reel_adr(float x)
+{
+    static float reserve[16];
+    static unsigned int rang = 0;
+    rang = (rang + 1u) & 15u;
+    reserve[rang] = x;
+    return &reserve[rang];
+}
+
 #endif

@@ -16,6 +16,7 @@
         (bannières), IMP-0267 (éditeur de ligne), IMP-0284 (télétype : X-ON
         aux demandes d'entrée, PERFORER sur la ligne) ; Gestionnaire des tâches
         IMP-0269 (transitions de la tâche aux demandes d'entrée)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_moniteur.c
    Spécification : chapitre Moniteur et console. Segment "moniteur" (IMP-0227). */
 

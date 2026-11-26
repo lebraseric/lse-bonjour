@@ -8,6 +8,7 @@
         IMP-0150 (cadres malloc), IMP-0151, IMP-0152 (boucles), IMP-0153
         (départ, arrêt), IMP-0154, IMP-0179 (environnement), IMP-0208,
         IMP-0243 (ligne d'entrée copiée sans verrouillage)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_contexte.c
    Spécification : chapitre État d'exécution §3 bis, §5, §6, §7.1.
    Segment "contexte" (choix E3 du 2026-10-23, IMP-0197). */
@@ -237,13 +238,7 @@ NatureErreur contexte_lire_chaine(unsigned int c, UsageLecture usage, ChaineSurP
     }
 }
 
-NatureErreur contexte_affecter_nombre(unsigned int c, float v)
-{
-    float copie = v;                         /* paramètre float : format extended */
-    return contexte_affecter_nombre_exact(c, &copie);
-}
-
-NatureErreur contexte_affecter_nombre_exact(unsigned int c, const float *v)
+NatureErreur contexte_affecter_nombre(unsigned int c, const float *v)
 {
     if (!case_valide(c)) return ERR_E_INTERNE;
     if (cases[c].etat == ID_CHAINE || cases[c].etat == ID_TABLEAU) return ERR_E_NOMBRE_DANS_CHAINE;
@@ -551,9 +546,9 @@ NatureErreur contexte_brancher(unsigned char n, PositionExecution *pos)
 }
 
 /* Arrondi à l'entier le plus voisin, la moitié vers le haut (IMP-0179). */
-static long arrondir(float x)
+static long arrondir(const float *x)
 {
-    double y = (double) x + 0.5;
+    double y = (double) *x + 0.5;
     long l;
     if (y > 2.0e9) return 2000000000L;
     if (y < -2.0e9) return -2000000000L;
@@ -572,7 +567,7 @@ static NatureErreur boucle_ligne_fin(PileEvaluation *p, unsigned int rang, const
     NatureErreur e;
 
     if ((e = pile_valeur_numerique(p, rang, USAGE_CALCUL, &n1)) != ERR_AUCUNE) return e;
-    n = arrondir(n1);                                        /* LSE15 §5-5.1 */
+    n = arrondir(&n1);                                       /* LSE15 §5-5.1 */
     if (n < 1) return ERR_E_FIN_BOUCLE_NULLE;
     if (n < pos->ligne) return ERR_E_FIN_BOUCLE_AVANT;
     if (n > 255) n = 255;
@@ -663,7 +658,7 @@ NatureErreur contexte_pas(PileEvaluation *p, int explicite)
         if (!donnees_operation_entiere('+', &v, &pas, &somme)       /* IMP-0244 */
             && (e = donnees_operation_etendue('+', &v, &pas, &somme)) != ERR_AUCUNE)
             return e;                         /* EX 44 au-delà de FLT_MAX (IMP-0216 ; AC-35) */
-        return contexte_affecter_nombre_exact(b->cellule_V, &somme);      /* AP-07 */
+        return contexte_affecter_nombre(b->cellule_V, &somme);            /* AP-07 */
     }
     return ERR_AUCUNE;
 }

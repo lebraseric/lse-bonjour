@@ -8,6 +8,7 @@
         (algorithme), IMP-0200 (diagnostics), IMP-0201 (réels), IMP-0202
         (segment), IMP-0243 (texte d'une constante partagée copié sans
         verrouillage)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_decompilateur.c,
           tests/historiques/historiques_decompilation.c
    Spécification : chapitre Décompilateur §3 à §8.
@@ -381,10 +382,9 @@ static long arrondi(double y)
     return (long) (y + 0.5);
 }
 
-unsigned int decompilateur_ecrire_reel_chiffres(float valeur, unsigned int chiffres, char *sortie)
+unsigned int decompilateur_ecrire_reel_chiffres(const float *valeur, unsigned int chiffres, char *sortie)
 {
-    float f = valeur;            /* copie locale : paramètre au format extended */
-    double x = (double) f;
+    double x = (double) *valeur;
     char ch[8];
     long m;
     long bas;
@@ -441,7 +441,7 @@ unsigned int decompilateur_ecrire_reel_chiffres(float valeur, unsigned int chiff
     return lg;
 }
 
-unsigned int decompilateur_ecrire_reel(float valeur, char *sortie)
+unsigned int decompilateur_ecrire_reel(const float *valeur, char *sortie)
 {
     return decompilateur_ecrire_reel_chiffres(valeur, 6, sortie);    /* IMP-0201 */
 }
@@ -689,8 +689,9 @@ static int element(Decompilation *d, const unsigned char *o, unsigned int p, uns
         return empiler_valeur(d, s, ecrire_entier(v, s), VAL_EXPR, v < 0 ? RANG_ADD : RANG_ATOME);
     }
     case RCIM_VAL_REEL: {
-        float f = rcim_lire_reel(o + p + 1);
-        n = decompilateur_ecrire_reel(f, s);
+        float f;
+        rcim_lire_reel(o + p + 1, &f);
+        n = decompilateur_ecrire_reel(&f, s);
         return empiler_valeur(d, s, n, VAL_EXPR, s[0] == '-' ? RANG_ADD : RANG_ATOME);
     }
     case RCIM_VAL_CHAINE:

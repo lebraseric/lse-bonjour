@@ -10,6 +10,7 @@
         (chaînes partagées), IMP-0182 (lexique), IMP-0188 (types), IMP-0189
         (TEM()), IMP-0190 (.n.), IMP-0191 (natures, position), IMP-0195,
         IMP-0196, IMP-0280 (constantes de 23 bits du T1600)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_compilateur.c
    Spécification : chapitre Compilateur §4 à §9 bis.
 
@@ -193,7 +194,7 @@ static int ecrire_nombre(Analyse *a, double v, unsigned int p)
 {
     float f;
     double vf;
-    long double z;
+    ReelLarge z;
 
     if (PROFIL_EST_T1600(a->profil)) {
         z = v;
@@ -207,7 +208,7 @@ static int ecrire_nombre(Analyse *a, double v, unsigned int p)
     if (vf >= -32768.0 && vf <= 32767.0 && vf == (double) (long) vf)
         ECRIRE(a, rcim_ecrire_entier(a->t, (long) vf));
     else
-        ECRIRE(a, rcim_ecrire_reel(a->t, f));
+        ECRIRE(a, rcim_ecrire_reel(a->t, &f));
     return 1;
 }
 

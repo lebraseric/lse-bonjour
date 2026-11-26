@@ -29,4 +29,9 @@
 
 #define LSE_CIBLE_IIGS    1
 
+/* Réel intermédiaire des opérations entre réels (IMP-0286, inventaire R-02) :
+   le format étendu de SANE, 64 bits de mantisse. */
+typedef long double ReelLarge;
+#define LSE_REEL_LARGE_SANE 1
+
 #endif

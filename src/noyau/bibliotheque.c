@@ -5,6 +5,7 @@
    IMP: IMP-0245 (bibliothèque), IMP-0246 (RCI-S), IMP-0248 (catalogue),
         IMP-0249 (interface, segment "bibliothe"), IMP-0254 (identifications),
         IMP-0255 (droits et protections), IMP-0258 (DUPLIQUER), IMP-0278 (« $ »)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_bibliotheque.c
    Spécification : chapitre Bibliothécaire et fichiers §2, §3, §5. */
 

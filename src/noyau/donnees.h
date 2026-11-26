@@ -40,21 +40,21 @@ int          donnees_comparer(const ChaineSurPile *a, const ChaineSurPile *b);
 
 /* --- fonctions de LSE15 §4-4.2 (IMP-0212) ; un paramètre facultatif absent
    est NULL ; *delta reçoit la position de fin. --- */
-NatureErreur donnees_sch(const ChaineSurPile *a, float beta, const ChaineSurPile *arret,
-                         float longueur, ChaineSurPile *res, float *delta);
-NatureErreur donnees_grl(const ChaineSurPile *a, float beta, ChaineSurPile *res, float *delta);
-NatureErreur donnees_ptr(const ChaineSurPile *a, float beta, int avec_gamma,
-                         const ChaineSurPile *arret, float longueur, float *res);
-NatureErreur donnees_skp(const ChaineSurPile *a, float beta, const ChaineSurPile *liste, float *res);
-NatureErreur donnees_pos(const ChaineSurPile *a, float beta, const ChaineSurPile *g, float *res);
-NatureErreur donnees_cnb(const ChaineSurPile *a, float beta, float *res, float *gamma);
-NatureErreur donnees_eqn(const ChaineSurPile *a, float beta, float *res);
-NatureErreur donnees_eqc(float v, ChaineSurPile *res);
-NatureErreur donnees_cca(float v, ChaineSurPile *res);
+NatureErreur donnees_sch(const ChaineSurPile *a, const float *beta, const ChaineSurPile *arret,
+                         const float *longueur, ChaineSurPile *res, float *delta);
+NatureErreur donnees_grl(const ChaineSurPile *a, const float *beta, ChaineSurPile *res, float *delta);
+NatureErreur donnees_ptr(const ChaineSurPile *a, const float *beta, int avec_gamma,
+                         const ChaineSurPile *arret, const float *longueur, float *res);
+NatureErreur donnees_skp(const ChaineSurPile *a, const float *beta, const ChaineSurPile *liste, float *res);
+NatureErreur donnees_pos(const ChaineSurPile *a, const float *beta, const ChaineSurPile *g, float *res);
+NatureErreur donnees_cnb(const ChaineSurPile *a, const float *beta, float *res, float *gamma);
+NatureErreur donnees_eqn(const ChaineSurPile *a, const float *beta, float *res);
+NatureErreur donnees_eqc(const float *v, ChaineSurPile *res);
+NatureErreur donnees_cca(const float *v, ChaineSurPile *res);
 
 /* --- écriture d'un nombre (IMP-0211) : type RCIM_DESC_F, _E ou _U ;
    sortie d'au moins 256 caractères ; renvoie la longueur écrite. --- */
-unsigned int donnees_ecrire_nombre(float v, unsigned char type, unsigned char e, unsigned char d,
+unsigned int donnees_ecrire_nombre(const float *v, unsigned char type, unsigned char e, unsigned char d,
                                    char *sortie);
 
 /* --- nombres : réalisations exactes, sans SANE (IMP-0244) ; les nombres
@@ -87,18 +87,15 @@ void         donnees_opposer(const float *a, float *r);
 NatureErreur donnees_operation_etendue(char op, const float *a, const float *b, float *r);
 
 /* --- tableaux (IMP-0210) --- */
-NatureErreur donnees_creer_tableau(unsigned char dims, float d1, float d2, HandleObjet *tableau);
-NatureErreur donnees_rang(HandleObjet tableau, unsigned char nb_indices, float i1, float i2,
-                          unsigned int *rang);
-/* Par adresse ; un indice entier exact n'est pas arrondi (IMP-0244 ; AP-02). */
-NatureErreur donnees_rang_exact(HandleObjet tableau, unsigned char nb_indices, const float *i1,
-                                const float *i2, unsigned int *rang);
+NatureErreur donnees_creer_tableau(unsigned char dims, const float *d1, const float *d2,
+                                   HandleObjet *tableau);
+/* Un indice entier exact n'est pas arrondi (IMP-0244 ; AP-02). */
+NatureErreur donnees_rang(HandleObjet tableau, unsigned char nb_indices, const float *i1,
+                          const float *i2, unsigned int *rang);
 NatureErreur donnees_lire_element(HandleObjet tableau, unsigned int rang, float *v);
-NatureErreur donnees_ecrire_element(HandleObjet tableau, unsigned int rang, float v);
-/* Par adresse, sans conversion au format étendu (IMP-0244 ; AP-07). */
-NatureErreur donnees_ecrire_element_exact(HandleObjet tableau, unsigned int rang, const float *v);
+NatureErreur donnees_ecrire_element(HandleObjet tableau, unsigned int rang, const float *v);
 /* Tous les éléments reçoivent v (UN, ZER, IMP-0218). */
-NatureErreur donnees_remplir(HandleObjet tableau, float v);
+NatureErreur donnees_remplir(HandleObjet tableau, const float *v);
 NatureErreur donnees_tableau_bornes(HandleObjet tableau, unsigned char *dims,
                                     unsigned int *d1, unsigned int *d2);
 /* Image de tableau lue d'un fichier (CHARGER) : 1 si son en-tête est celui d'un

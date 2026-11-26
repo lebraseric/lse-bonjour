@@ -5,6 +5,7 @@
    IV: IV-IF-0008 (SWAP_OUT), IV-IF-0009 (SWAP_IN)
    IMP: IMP-0130 (tâche unique, sans zone de swap), IMP-0269 (états,
         transitions, module)
+        IMP-0286 (deux cibles, un seul noyau : en-tête de cible, réels par adresse)
    Tests: tests/composants/composants_taches.c, tests/composants/composants_moniteur.c
    Spécification : chapitre Gestionnaire des tâches et reprise. Segment
    "fichiers" (IMP-0269). */

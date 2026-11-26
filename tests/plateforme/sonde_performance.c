@@ -109,6 +109,8 @@ int main(void)
     volatile float g = 0.0f;
     volatile int k = 3;
     float v;
+    float un = 1.0f;                          /* réels passés par adresse (IMP-0286) */
+    float deux = 2.0f;
     unsigned char tampon[256];
 
     printf("SONDE PERFORMANCE (ms par operation)\n");
@@ -129,11 +131,11 @@ int main(void)
     fin("programme_chercher", N);
     debut(); for (i = 0; i < N; i++) programme_suivante(10, &e);
     fin("programme_suivante", N);
-    debut(); for (i = 0; i < N; i++) { pile_empiler_nombre(&pile, 1.0f); pile_consommer(&pile, 1); }
+    debut(); for (i = 0; i < N; i++) { pile_empiler_nombre(&pile, &un); pile_consommer(&pile, 1); }
     fin("pile_empiler_nombre + pile_consommer", N);
     debut(); for (i = 0; i < N; i++) contexte_lire_nombre(ref.cellule, USAGE_CALCUL, &v);
     fin("contexte_lire_nombre", N);
-    debut(); for (i = 0; i < N; i++) contexte_affecter_nombre(ref.cellule, 2.0f);
+    debut(); for (i = 0; i < N; i++) contexte_affecter_nombre(ref.cellule, &deux);
     fin("contexte_affecter_nombre", N);
     debut(); for (i = 0; i < N; i++) contexte_resoudre(id, &ref);
     fin("contexte_resoudre", N);
@@ -157,8 +159,8 @@ int main(void)
         fin("donnees_nombre_entier (200)", N);
         debut(); for (i = 0; i < N; i++) donnees_opposer(&x1, &x3);
         fin("donnees_opposer", N);
-        debut(); for (i = 0; i < N; i++) { pile_empiler_nombre_exact(&pile, &x1); pile_consommer(&pile, 1); }
-        fin("pile_empiler_nombre_exact + consommer", N);
+        debut(); for (i = 0; i < N; i++) { pile_empiler_nombre(&pile, &x1); pile_consommer(&pile, 1); }
+        fin("pile_empiler_nombre (variable) + consommer", N);
         debut(); for (i = 0; i < N; i++) ul = 1ul << dec;
         fin("decalage long variable (20)", N);
         debut(); for (i = 0; i < N; i++) ul = ul >> 3;
