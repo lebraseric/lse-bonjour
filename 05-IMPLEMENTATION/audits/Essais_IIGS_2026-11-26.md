@@ -61,7 +61,32 @@ Construction : `make PROFIL=cible confrontation` (image `build/CONFR.po`, volume
 
 | N° | Action | Attendu | Résultat |
 |---|---|---|---|
-| 5 | Avec `CONFR.po` : `CONFR > IIGS.OUT` (quelques minutes ; environ 235 Ko écrits) | se termine par `FIN` | |
-| 6 | Comparaison avec `HOTE.OUT` | R-03 et R-05 identiques ; R-04 : écarts attendus au-delà de 2⁵³ au format F ; R-06 : écarts au dernier bit admis | |
+| 5 | Avec `CONFR.po` : `CONFR > IIGS.OUT` (quelques minutes ; environ 235 Ko écrits) | se termine par `FIN` | OK (234 988 octets, comme l'hôte) |
+| 6 | Comparaison avec `HOTE.OUT` | R-03 et R-05 identiques ; R-04 : écarts attendus au-delà de 2⁵³ au format F ; R-06 : écarts au dernier bit admis | R-03, R-05, R-06 identiques ; R-04 : 149 écarts, format F seul, voir ci-dessous |
 
 Sous Golden Gate (SANE à 53 bits, qui n'est pas l'Apple IIGS), la sonde donne déjà : R-03, R-05 et R-06 identiques à l'hôte ; R-04, 171 lignes sur 647 différentes, toutes au format F pour des nombres de plus de 17 chiffres (2⁵⁸ = 288 230 376 151 711 744 écrit `…780` sous Golden Gate, `…760` sur l'hôte, faux des deux côtés : l'écriture est inexacte au-delà de 2⁵³, Données §4).
+
+### Résultats de la confrontation (passée par Éric sur l'Apple IIGS le 2026-11-26)
+
+Sortie de l'Apple IIGS : `Essais_IIGS_2026-11-26/IIGS.OUT` (fins de ligne CR, telle qu'extraite de l'image).
+
+- **R-03 : identique.** Les 1 200 couples (9 600 opérations à 24 et 23 bits) donnent les mêmes bits. Le calcul en `double` de la cible POSIX et le calcul en format étendu de SANE sont équivalents, y compris pour l'arrondi à 23 bits en s'éloignant de zéro, les exposants éloignés de 20 à 60 et le voisinage de `FLT_MAX`.
+- **R-05 : identique.** Les 827 conversions `strtod` donnent le même `double`, puis le même réel à 24 et à 23 bits.
+- **R-06 : identique.** Les 1 500 valeurs de fonctions sont les mêmes ; l'écart au dernier bit admis par R-06 ne se montre pas sur cet échantillon.
+- **R-04 : 149 lignes sur 647 diffèrent**, toutes aux formats F6.2 et F40.0, et seulement pour |x| ≥ 2⁵⁵ ; U, E3.6 et la décompilation sont identiques partout. Au format F40.0, sur les puissances 2ᵉ (e de 0 à 127), l'Apple IIGS écrit les chiffres exacts jusqu'à 2⁵⁶, l'hôte jusqu'à 2⁵⁴ ; au-delà, chacune écrit ses propres chiffres faux (2⁶⁶ = 73 786 976 294 838 206 464 : `73786976294838208090` sur l'Apple IIGS, `73786976294838210090` sur l'hôte).
+
+### Second passage de `PERF` (2026-11-26)
+
+Sorties : `AVANT2.OUT.txt`, `APRES2.OUT.txt`.
+
+| Mesure | Avant (1er ; 2e) | Après (1er ; 2e) |
+|---|---|---|
+| `pile_empiler_nombre` d'une constante | 0,367 ; 0,400 | 0,200 ; 0,167 |
+| `contexte_affecter_nombre` d'une constante | 0,333 ; 0,333 | 0,100 ; 0,100 |
+| (a) FAIRE 10 vide | 2,667 ; 2,667 | 2,417 ; 2,500 |
+| (b) `X_1` | 5,083 ; 5,083 | 5,250 ; 5,250 |
+| (d) `X_I+1` | 6,917 ; 6,833 | 7,000 ; 7,000 |
+| (e) `X_I/3` (MITRA 15 ; F4) | 7,750 ; 7,750 / 7,833 ; 7,750 | 8,167 ; 8,083 / 8,250 ; 8,250 |
+| GARER 80 Ko ; CHARGER | 1 467 ; 1 617 / 817 ; 833 | 1 567 ; 1 567 / 850 ; 833 |
+
+Les écarts des boucles se reproduisent : (a) −6 à −9 %, (b) +3 %, (d) +1 à +2 %, (e) +4 à +6 %. Les opérations de fichier varient d'un passage à l'autre dans les deux sens (dispersion). Le code exécuté par ces boucles est le même avant et après (variantes par adresse depuis IMP-0244), seuls l'emplacement des fonctions et les noms ont changé.
