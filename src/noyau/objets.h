@@ -9,10 +9,12 @@
 #ifndef LSE_OBJETS_H
 #define LSE_OBJETS_H
 
+#include <stdint.h>
+
 /* IMP-0157 : octet haut = indice de bloc-maître (0 à 254) ou 0xFF pour un
    objet hors-norme ; octet bas = indice de slot, ou indice dans la table des
    objets hors-norme. */
-typedef unsigned int HandleObjet;   /* 16 bits, RCI-M IMP-0101 */
+typedef uint16_t HandleObjet;       /* 16 bits, RCI-M IMP-0101 ; IMP-0286 (L-12) */
 
 #define GESTOBJ_SENTINELLE        0xFFu
 #define GESTOBJ_INDICE_HORS_NORME GESTOBJ_SENTINELLE

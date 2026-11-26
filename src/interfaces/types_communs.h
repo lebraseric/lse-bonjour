@@ -10,14 +10,15 @@
    un module sont déclarés dans l'en-tête de ce module (par exemple
    HandleObjet dans objets.h, Gestionnaire d'objets §4).
 
-   Hypothèses de plateforme dont dépendent RCI-M (§2) et IMP-0184, vérifiées
-   par tests/representation/types_plateforme.c :
-     char 1 octet ; short et int 2 octets ; long 4 octets ; pointeur 4 octets ;
-     float 4 octets (IEEE simple précision) ; double 8 octets ;
-     aucun bourrage dans les structures ;
-     octet de poids faible en tête pour tout champ de plusieurs octets ;
-     un paramètre float est conservé au format SANE extended (10 octets) :
-     ne jamais prendre l'adresse d'un paramètre float (RCI-M §2). */
+   Hypothèses dont dépend le noyau sur toute cible (IMP-0286), vérifiées à
+   la compilation par cible.h : char non signé ; float IEEE simple précision
+   de 4 octets ; octet de poids faible en tête (IMP-0184). Une grandeur dont
+   la largeur compte est déclarée par un type de <stdint.h>.
+   Hypothèses propres à l'Apple IIGS (ORCA/C), vérifiées par
+   tests/representation/types_plateforme.c : short et int 2 octets ; long et
+   pointeur 4 octets ; aucun bourrage dans les structures ; un paramètre
+   float est conservé au format SANE extended (10 octets) : ne jamais prendre
+   l'adresse d'un paramètre float (RCI-M §2). */
 
 #ifndef LSE_TYPES_COMMUNS_H
 #define LSE_TYPES_COMMUNS_H

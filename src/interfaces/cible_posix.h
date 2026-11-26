@@ -13,4 +13,14 @@
 #define LSE_NOROOT
 #define LSE_SEGMENT(nom)
 
+/* Structure sans bourrage, quand sa taille doit être celle de l'Apple IIGS
+   (en-tête de bloc du gestionnaire d'objets, IMP-0286, L-12). */
+#define LSE_PACKE         __attribute__((packed))
+
+#define LSE_CIBLE_IIGS    0
+
+/* T-08 : les réels sont rangés dans leur image native, petit-boutiste
+   (IMP-0184) ; une cible gros-boutiste est exclue. */
+_Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "cible petit-boutiste exigee");
+
 #endif

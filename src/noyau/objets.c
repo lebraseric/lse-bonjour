@@ -11,6 +11,7 @@
    Tests: tests/composants/composants_objets.c
    Spécification : Gestionnaire d'objets §5 à §11. */
 
+#include <stdint.h>
 #include <string.h>
 #include "objets.h"
 #include "../interfaces/interface_memoire.h"
@@ -19,24 +20,25 @@ LSE_NOROOT
 
 LSE_SEGMENT("objets")
 
-typedef struct {
-    unsigned int decalage;  /* occupé : décalage de l'objet dans le bloc ;
+/* Champs de 8 et 16 bits, sans bourrage sur les deux cibles (LSE_PACKE,
+   IMP-0286, inventaire T-04 et L-12) : l'en-tête occupe 263 octets partout. */
+typedef struct LSE_PACKE {
+    uint16_t decalage;      /* occupé : décalage de l'objet dans le bloc ;
                                libre : slot libre suivant, ou GESTOBJ_SLOT_AUCUN */
-    unsigned int longueur;  /* occupé : longueur de l'objet ; libre : 0 */
+    uint16_t longueur;      /* occupé : longueur de l'objet ; libre : 0 */
 } EntreeSlot;
 
-typedef struct {
-    unsigned char nb_slots;
-    unsigned char nb_occupes;
-    unsigned char premier_slot_libre;
-    unsigned int  limite_donnees;
-    unsigned int  octets_libres;
-    EntreeSlot    slots[GESTOBJ_NB_SLOTS_MAX_PAR_BLOC];
+typedef struct LSE_PACKE {
+    uint8_t    nb_slots;
+    uint8_t    nb_occupes;
+    uint8_t    premier_slot_libre;
+    uint16_t   limite_donnees;
+    uint16_t   octets_libres;
+    EntreeSlot slots[GESTOBJ_NB_SLOTS_MAX_PAR_BLOC];
 } EnTeteBlocMaitre;
 
-/* Vérification à la compilation : en-tête de 263 octets, sans bourrage (§5).
-   Un tableau de taille négative est refusé par le compilateur. */
-typedef char verif_taille_entete[(sizeof(EnTeteBlocMaitre) == GESTOBJ_TAILLE_ENTETE) ? 1 : -1];
+/* Vérification à la compilation : en-tête de 263 octets, sans bourrage (§5). */
+_Static_assert(sizeof(EnTeteBlocMaitre) == GESTOBJ_TAILLE_ENTETE, "en-tete de bloc : 263 octets");
 
 typedef struct {
     HandlePlateforme handle;    /* NULL si l'entrée n'est pas utilisée */

@@ -9,6 +9,7 @@
    Tests: tests/composants/composants_donnees.c
    Spécification : chapitre Donnees §2 à §6. Segment "donnees". */
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
@@ -683,8 +684,8 @@ NatureErreur donnees_remplir(HandleObjet tableau, float v)
 /* --- nombres : réalisations exactes, sans SANE (IMP-0244) ------------------ */
 
 typedef union {
-    float         f;
-    unsigned long u;
+    float    f;
+    uint32_t u;             /* 32 bits sur les deux cibles (IMP-0286, T-02) */
 } BitsNombre;
 
 #define BIT_SIGNE    0x80000000ul

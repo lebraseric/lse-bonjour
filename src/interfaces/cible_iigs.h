@@ -24,4 +24,9 @@
 #define LSE_NOROOT        _Pragma("noroot")
 #define LSE_SEGMENT(nom)  segment nom;
 
+/* ORCA/C n'insère aucun bourrage dans une structure (RCI-M §2). */
+#define LSE_PACKE
+
+#define LSE_CIBLE_IIGS    1
+
 #endif

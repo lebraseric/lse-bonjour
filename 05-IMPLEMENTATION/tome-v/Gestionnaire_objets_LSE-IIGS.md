@@ -101,7 +101,7 @@ GESTIONNAIRE D'OBJETS (module noyau/objets.c)
 - Sujet : RCI-M IMP-0101 fixe `HandleObjet` à 16 bits sans en préciser la structure interne. Quelle décomposition retenir ?
 - Choix :
   ```c
-  typedef unsigned int HandleObjet;   /* 16 bits, RCI-M IMP-0101 */
+  typedef uint16_t HandleObjet;       /* 16 bits, RCI-M IMP-0101 */
 
   #define GESTOBJ_SENTINELLE        0xFFu  /* valeur réservée, partagée par les deux octets */
   #define GESTOBJ_INDICE_HORS_NORME GESTOBJ_SENTINELLE  /* octet haut : désigne la table §9 plutôt qu'un bloc-maître */
@@ -136,29 +136,29 @@ GESTIONNAIRE D'OBJETS (module noyau/objets.c)
   #define GESTOBJ_TAILLE_BLOC             4096u  /* octets utiles d'un bloc-maître, cf. §2 */
   #define GESTOBJ_NB_SLOTS_MAX_PAR_BLOC   64     /* capacité fixe de la table de slots, cf. justification ci-dessous */
 
-  typedef struct {
-      unsigned int decalage;  /* slot occupé : décalage, depuis le début du bloc, du premier octet
+  typedef struct LSE_PACKE {
+      uint16_t decalage;      /* slot occupé : décalage, depuis le début du bloc, du premier octet
                                   de l'objet ; slot libre : indice du slot libre suivant dans la
                                   liste chaînée des slots recyclables, ou GESTOBJ_SLOT_AUCUN si dernier */
-      unsigned int longueur;  /* slot occupé : longueur en octets de l'objet ; 0 si le slot est libre */
+      uint16_t longueur;      /* slot occupé : longueur en octets de l'objet ; 0 si le slot est libre */
   } EntreeSlot;
 
-  typedef struct {
-      unsigned char nb_slots;            /* nombre d'entrées de slots[] actuellement affectées
+  typedef struct LSE_PACKE {
+      uint8_t    nb_slots;            /* nombre d'entrées de slots[] actuellement affectées
                                              (occupées ou recyclables), <= GESTOBJ_NB_SLOTS_MAX_PAR_BLOC */
-      unsigned char nb_occupes;          /* nombre de slots actuellement occupés par un objet vivant ;
+      uint8_t    nb_occupes;          /* nombre de slots actuellement occupés par un objet vivant ;
                                              0 => bloc entièrement vide, cf. §10 */
-      unsigned char premier_slot_libre;  /* tête de la liste des slots libres recyclables,
+      uint8_t    premier_slot_libre;  /* tête de la liste des slots libres recyclables,
                                              GESTOBJ_SLOT_AUCUN si aucun */
-      unsigned int  limite_donnees;      /* borne basse de la zone de données : le premier octet du
+      uint16_t   limite_donnees;      /* borne basse de la zone de données : le premier octet du
                                              bloc déjà attribué à un objet ; la zone de données occupe
                                              [limite_donnees, GESTOBJ_TAILLE_BLOC[ */
-      unsigned int  octets_libres;       /* octets récupérables par compaction (somme des trous laissés
+      uint16_t   octets_libres;       /* octets récupérables par compaction (somme des trous laissés
                                              par des objets libérés hors bord, cf. §7) */
-      EntreeSlot    slots[GESTOBJ_NB_SLOTS_MAX_PAR_BLOC];
+      EntreeSlot slots[GESTOBJ_NB_SLOTS_MAX_PAR_BLOC];
   } EnTeteBlocMaitre;
   ```
-  Avec les tailles fixées par RCI-M §2 (`unsigned char` = 1 octet, `unsigned int` = 2 octets, aucun bourrage de structure sous ORCA/C), `sizeof(EnTeteBlocMaitre)` vaut exactement 3 + 2 + 2 + 64 × 4 = **263 octets**, laissant **3833 octets** utiles pour les objets d'un bloc par ailleurs vide — valeur reprise comme seuil de bascule vers les objets hors-norme (§9).
+  Les champs ont 8 ou 16 bits exactement (`<stdint.h>`), et `LSE_PACKE` interdit tout bourrage : vide sous ORCA/C, qui n'en insère jamais (RCI-M §2), il vaut `__attribute__((packed))` pour la cible POSIX (IMP-0286, inventaire T-04 et L-12). Sur les deux cibles, `sizeof(EnTeteBlocMaitre)` vaut exactement 3 + 2 + 2 + 64 × 4 = **263 octets**, laissant **3833 octets** utiles pour les objets d'un bloc par ailleurs vide — valeur reprise comme seuil de bascule vers les objets hors-norme (§9).
 - Alternatives envisagées :
   1. Table de slots dimensionnée à la capacité maximale que l'encodage 16 bits pourrait théoriquement adresser (255 entrées) — écarté : porterait l'en-tête fixe à 3 + 2 + 2 + 255 × 4 = 1027 octets, soit environ 25 % du bloc immobilisés en bookkeeping quel que soit le nombre d'objets réellement présents, contre 6,4 % pour 64 entrées — disproportionné au regard d'EXI-0016 (compacité) et du conditionnement §4.1 (« éviter les structures surdimensionnées »).
   2. Table de slots de taille variable, croissant depuis la fin de l'en-tête au fur et à mesure des créations (symétriquement à la zone de données) — écarté pour la première version : économiserait de la mémoire pour les blocs à peu d'objets volumineux, mais introduit une seconde frontière mobile à surveiller (en plus de `limite_donnees`) et complique la détection de collision entre les deux zones mobiles ; le conditionnement §3 place la simplicité de réalisation (priorité 6) avant l'économie de mémoire (priorité 7).

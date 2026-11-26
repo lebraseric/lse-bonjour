@@ -40,7 +40,7 @@ typedef struct {
 typedef struct {
     unsigned char longueur;        /* 17 à 127 (seuil de partage IMP-0107) */
     HandleObjet   texte;           /* jamais modifié après création */
-} EntreeConstante;                 /* 3 octets */
+} EntreeConstante;                 /* 3 octets sur l'Apple IIGS (4 sous POSIX) */
 
 #define SYMBOLES_NOM_MAX        5
 /* Chaque table est un seul tableau alloué, qui ne dépasse pas 64 Kio en modèle

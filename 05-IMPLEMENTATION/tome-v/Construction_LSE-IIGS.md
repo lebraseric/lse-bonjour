@@ -196,7 +196,7 @@ LSE_SEGMENT("contexte")
 
 **Inclusions entre en-têtes.** ORCA/C résout un `#include "…"` relatif par rapport au répertoire courant de la compilation, y compris lorsqu'il figure dans un en-tête inclus (constaté le 2026-10-22). Tous les répertoires de compilation (`src/noyau`, `src/plateforme`, `tests/<niveau>`) sont à deux niveaux sous la racine du dépôt (IMP-0140) : dans un en-tête, une inclusion vers un autre en-tête du dépôt s'écrit donc `#include "../../src/<répertoire>/<fichier>.h"`, forme valable depuis chacun d'eux. Dans un fichier `.c` de `src/`, la forme courte ci-dessus (`"../interfaces/…"`, ou le nom seul pour un en-tête du même répertoire) reste valable, le fichier étant compilé depuis son propre répertoire.
 
-`cible.h` doit précéder `LSE_NOROOT` et toute déclaration `LSE_SEGMENT`. `plateforme/main.c` est le seul fichier sans `#pragma noroot` et sans déclaration `segment` (il reste dans le segment blanc, comme `moniteur.c`, `analyseur.c`, `erreurs.c` et `console_iigs.c`).
+`cible.h` doit précéder `LSE_NOROOT` et toute déclaration `LSE_SEGMENT`. ORCA/C refuse un `_Static_assert` placé juste après une déclaration `segment` (« identifier expected », constaté le 2026-11-26) ; il l'accepte avant, ou après une autre déclaration : les vérifications à la compilation précèdent donc `LSE_SEGMENT`. `plateforme/main.c` est le seul fichier sans `#pragma noroot` et sans déclaration `segment` (il reste dans le segment blanc, comme `moniteur.c`, `analyseur.c`, `erreurs.c` et `console_iigs.c`).
 
 ---
 

@@ -3,7 +3,10 @@
    VM: —  IV: ANN-K-0032 (représentation physique propre à l'implémentation)
    IMP: RCI-M §2 (tailles des types, absence de bourrage), IMP-0184 (octet de
         poids faible en tête), IMP-0192 (forme des suites)
-   Niveau : représentation (Organisation du dépôt §4, §6) */
+   Niveau : représentation (Organisation du dépôt §4, §6)
+   Suite propre à l'Apple IIGS (IMP-0286, inventaire T-01) : elle vérifie les
+   hypothèses d'ORCA/C, et n'est pas construite pour la cible POSIX ; ce dont
+   le noyau dépend sur toute cible est vérifié par cible.h. */
 
 #include <string.h>
 #include "../commun/verif.h"

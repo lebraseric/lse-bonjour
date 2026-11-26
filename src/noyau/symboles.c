@@ -12,11 +12,15 @@
 #include "../interfaces/cible.h"
 LSE_NOROOT
 
-LSE_SEGMENT("rcim")
+/* Vérifications à la compilation (RCI-M §6.2, §7 ; aucun bourrage, §2).
+   Tailles en mémoire (IMP-0286, T-04) : EntreeSymbole n'a que des octets,
+   10 sur toute cible ; EntreeConstante a 3 octets sur l'Apple IIGS.
+   ORCA/C refuse un _Static_assert placé juste après une déclaration segment :
+   les vérifications la précèdent. */
+_Static_assert(sizeof(EntreeSymbole) == 10, "EntreeSymbole : 10 octets");
+_Static_assert(!LSE_CIBLE_IIGS || sizeof(EntreeConstante) == 3, "EntreeConstante : 3 octets");
 
-/* Vérifications à la compilation (RCI-M §6.2, §7 ; aucun bourrage, §2). */
-typedef char verif_taille_symbole[(sizeof(EntreeSymbole) == 10) ? 1 : -1];
-typedef char verif_taille_constante[(sizeof(EntreeConstante) == 3) ? 1 : -1];
+LSE_SEGMENT("rcim")
 
 #define TRANCHE 32     /* agrandissement des tables (audit du code, AP-12) */
 
