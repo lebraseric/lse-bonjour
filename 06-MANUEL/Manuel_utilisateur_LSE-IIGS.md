@@ -1,6 +1,6 @@
-# LSE-IIGS — Manuel de l'utilisateur
+# LSE-IIGS et LSE-POSIX — Manuel de l'utilisateur
 
-**Version 1.2 du logiciel — manuel du 20 novembre 2026**
+**Version 1.3 du logiciel — manuel du 26 novembre 2026**
 
 ---
 
@@ -38,9 +38,19 @@ Les trois profils parlent le même langage, à quelques détails près, que ce m
 
 L'annexe D rassemble toutes ces différences.
 
+### LSE-POSIX
+
+Depuis la version 1.3, le même système LSE existe aussi pour un ordinateur d'aujourd'hui, un Mac ou un PC sous Linux : c'est **LSE-POSIX**. Il se lance dans une fenêtre de terminal, qui joue le rôle de la console. Le langage, les commandes, les messages, les trois profils et les options sont les mêmes ; les calculs donnent exactement les mêmes résultats ; les programmes et les fichiers de données rangés par l'un se rappellent avec l'autre.
+
+Ce manuel décrit LSE-IIGS. Ce qui diffère avec LSE-POSIX, c'est-à-dire l'installation, le lancement et quelques touches, est présenté au paragraphe 1.9, au paragraphe 4.11 et dans des encadrés comme celui-ci :
+
+> **Avec LSE-POSIX** … ce qui change dans le terminal d'un Mac ou d'un PC sous Linux.
+
+Partout ailleurs, il suffit de lire `lse` là où le manuel écrit `LSE`, et « le terminal » là où il écrit « l'écran de l'Apple IIGS ».
+
 ### À qui s'adresse ce manuel
 
-À tous : à l'élève ou à l'adulte qui découvre la programmation, au professeur qui prépare une séance, au connaisseur qui veut retrouver le LSE de sa jeunesse. Il suffit de savoir allumer l'Apple IIGS et taper une commande dans le shell ORCA. Aucune connaissance en programmation n'est nécessaire.
+À tous : à l'élève ou à l'adulte qui découvre la programmation, au professeur qui prépare une séance, au connaisseur qui veut retrouver le LSE de sa jeunesse. Il suffit de savoir allumer l'Apple IIGS et taper une commande dans le shell ORCA, ou, avec LSE-POSIX, ouvrir un terminal sur un Mac ou sous Linux. Aucune connaissance en programmation n'est nécessaire.
 
 ### Comment lire ce manuel
 
@@ -54,7 +64,7 @@ L'annexe D rassemble toutes ces différences.
 - `CE TEXTE` est écrit tel qu'il apparaît à l'écran ou tel qu'il faut le taper.
 - ‹RETURN›, ‹X-OFF›, ‹ESC›, ‹X-ON› désignent des touches (voir le chapitre 4). Une touche ne laisse aucune trace à l'écran.
 - Dans les exemples d'écran, chaque saisie se termine par ‹X-OFF›, sauf indication contraire.
-- Le LSE écrit l'affectation avec une flèche `←` et la puissance avec une flèche `↑`. C'est ainsi que l'écran de LSE-IIGS les affiche, et c'est ainsi que ce manuel les écrit. Au clavier, on tape `_` pour `←` et `^` pour `↑` (voir le paragraphe 4.5).
+- Le LSE écrit l'affectation avec une flèche `←` et la puissance avec une flèche `↑`. C'est ainsi que l'écran de LSE-IIGS et le terminal de LSE-POSIX les affichent, et c'est ainsi que ce manuel les écrit. Au clavier, on tape `_` pour `←` et `^` pour `↑` (voir le paragraphe 4.5).
 - Le LSE ne connaît que les majuscules sans accent : les programmes de ce manuel n'ont donc pas d'accents.
 - Dans les tableaux de syntaxe, ce qui est entre crochets `[ ]` est facultatif, et `|` sépare des choix possibles.
 
@@ -65,13 +75,14 @@ L'annexe D rassemble toutes ces différences.
 - [Introduction](#introduction)
   - [Le LSE en quelques mots](#le-lse-en-quelques-mots)
   - [LSE-IIGS](#lse-iigs)
+  - [LSE-POSIX](#lse-posix)
   - [À qui s'adresse ce manuel](#à-qui-sadresse-ce-manuel)
   - [Comment lire ce manuel](#comment-lire-ce-manuel)
   - [Conventions](#conventions)
 
 **Partie I — Prise en main**
 
-- [1. Installation sur l'Apple IIGS](#1-installation-sur-lapple-iigs)
+- [1. Installation](#1-installation)
   - [1.1 Ce qu'il faut](#11-ce-quil-faut)
   - [1.2 Contenu de la disquette](#12-contenu-de-la-disquette)
   - [1.3 Transférer l'image](#13-transférer-limage)
@@ -80,6 +91,7 @@ L'annexe D rassemble toutes ces différences.
   - [1.6 La bibliothèque : là où LSE range vos fichiers](#16-la-bibliothèque--là-où-lse-range-vos-fichiers)
   - [1.7 Installer les programmes PERFO et CHARG](#17-installer-les-programmes-perfo-et-charg)
   - [1.8 Utiliser un émulateur](#18-utiliser-un-émulateur)
+  - [1.9 LSE-POSIX : sur un Mac ou sous Linux](#19-lse-posix--sur-un-mac-ou-sous-linux)
 - [2. Lancement et paramètres](#2-lancement-et-paramètres)
   - [2.1 Lancer LSE](#21-lancer-lse)
   - [2.2 La question de la date](#22-la-question-de-la-date)
@@ -107,6 +119,7 @@ L'annexe D rassemble toutes ces différences.
   - [4.8 Le bip](#48-le-bip)
   - [4.9 Récapitulatif des touches](#49-récapitulatif-des-touches)
   - [4.10 Travailler depuis un terminal relié au port série](#410-travailler-depuis-un-terminal-relié-au-port-série)
+  - [4.11 La console de LSE-POSIX](#411-la-console-de-lse-posix)
 
 **Partie II — Le langage**
 
@@ -266,7 +279,9 @@ L'annexe D rassemble toutes ces différences.
 
 # Partie I — Prise en main
 
-## 1. Installation sur l'Apple IIGS
+## 1. Installation
+
+Les paragraphes 1.1 à 1.8 concernent l'Apple IIGS ; le paragraphe 1.9, LSE-POSIX.
 
 ### 1.1 Ce qu'il faut
 
@@ -387,16 +402,44 @@ Ranger un programme demande le droit de créer des programmes. Sous le profil LS
 
 `LSE.po` s'utilise aussi dans un émulateur d'Apple IIGS sur lequel GS/OS et le shell ORCA sont installés : montez l'image comme une disquette 3,5 pouces, puis suivez les paragraphes 1.4 à 1.7. Le comportement de LSE est le même que sur la machine réelle.
 
+### 1.9 LSE-POSIX : sur un Mac ou sous Linux
+
+**Ce qu'il faut.** Un compilateur C et l'outil `make`. Sur un Mac, ils viennent avec les outils en ligne de commande d'Apple : tapez `xcode-select --install` dans Terminal. Sous Linux, installez `gcc` (ou `clang`) et `make` avec le gestionnaire de paquets de la distribution. Il faut aussi le dépôt du projet, `lse-bonjour`.
+
+**Construire.** Dans un terminal, depuis le dossier du projet :
+
+```text
+cd build/posix
+make
+```
+
+`make` construit le programme `lse`, puis vérifie la construction en exécutant les suites de tests ; la dernière ligne doit être `BILAN : 27 suite(s), 0 suite(s) en echec`.
+
+**Installer.** Copiez `build/posix/lse` dans un dossier de commandes, par exemple `~/bin` ou `/usr/local/bin`, pour le lancer de n'importe où par `lse`. On peut aussi le lancer sur place : `./lse`.
+
+**La bibliothèque.** Par défaut, c'est le dossier `LSE` de votre dossier personnel, `~/LSE`, créé au premier lancement ; il contient les mêmes éléments que sur l'Apple IIGS (paragraphe 1.6). Pour le sauvegarder, LSE étant arrêté : `cp -R ~/LSE ~/LSE-sauvegarde`. Les fichiers sont les mêmes octet pour octet que sur l'Apple IIGS : une bibliothèque copiée de l'un à l'autre s'y relit telle quelle.
+
+**PERFO et CHARG.** Les deux programmes se trouvent dans le dossier du projet, sous forme de texte. Le script `scripts/creer_ruban_programme.sh` en fait des rubans qui se rangent eux-mêmes, comme ceux de la disquette (paragraphe 1.7). Depuis le dossier du projet :
+
+```text
+scripts/creer_ruban_programme.sh 02-HISTORIQUE/Reconstitution-PERFO-CHARG/CHARG.lse CHARG ruban_CHARG
+lse -RUBAN ruban_CHARG
+```
+
+puis, comme au paragraphe 1.7, ‹RETURN› à la question de la date, `BO` et ‹X-OFF›, ‹X-ON› (Ctrl-Q) sur la ligne vide, et `AU` ; recommencez avec `PERFO.lse`.
+
+**Le lancement et la console** sont décrits aux paragraphes 2.1 et 4.11.
+
 ---
 
 ## 2. Lancement et paramètres
 
 ### 2.1 Lancer LSE
 
-Dans le shell ORCA, tapez `LSE`, éventuellement suivi d'options (paragraphe 2.3), puis ‹RETURN›. La première ligne, `LSE-IIGS 1.2`, identifie le logiciel et sa version ; elle ne fait pas partie de la session. Sous le profil LSE F4, LSE demande ensuite la date et l'heure :
+Dans le shell ORCA, tapez `LSE`, éventuellement suivi d'options (paragraphe 2.3), puis ‹RETURN›. La première ligne, `LSE-IIGS 1.3`, identifie le logiciel et sa version ; elle ne fait pas partie de la session. Sous le profil LSE F4, LSE demande ensuite la date et l'heure :
 
 ```text
-LSE-IIGS 1.2
+LSE-IIGS 1.3
 
 LSE F4
 
@@ -411,7 +454,9 @@ EN LIGNE....
 
 LSE est alors prêt, mais **en sommeil** : il attend qu'on ouvre une session par la commande `BONJOUR` (chapitre 3). Cet état s'appelle l'**état dormant** (paragraphe 4.1).
 
-> **Sous `-T1600` et `-MITRA15`** LSE ne demande pas la date : après la ligne `LSE-IIGS 1.2`, il passe directement à l'état dormant, sans rien afficher d'autre.
+> **Sous `-T1600` et `-MITRA15`** LSE ne demande pas la date : après la ligne `LSE-IIGS 1.3`, il passe directement à l'état dormant, sans rien afficher d'autre.
+
+> **Avec LSE-POSIX** on tape `lse` dans un terminal, suivi des mêmes options. La première ligne est `LSE-POSIX 1.3`. À la question de la date, ‹RETURN› prend la date et l'heure de l'ordinateur.
 
 ### 2.2 La question de la date
 
@@ -435,12 +480,12 @@ Les options se placent après le nom du programme, séparées par des espaces. E
 | `-T1600` | profil T1600 version 4 | |
 | `-MITRA15` | profil MITRA 15 version 8 | |
 | `-LIBELLES` | fait suivre chaque message d'erreur d'une explication en clair | messages sans explication |
-| `-BIB chemin` | désigne la bibliothèque | `@:LSE` |
+| `-BIB chemin` | désigne la bibliothèque | `@:LSE` (`~/LSE` avec LSE-POSIX) |
 | `-UNITE chemin` | désigne l'unité amovible (profil LSE F4, paragraphe 10.10) | aucune |
 | `-RUBAN chemin` | désigne le fichier qui tient lieu de ruban | `RUBAN` dans la bibliothèque |
 | `-ID n` | identification sous laquelle s'ouvre chaque session (chapitre 11) | 1 sous LSE F4, 0 sinon |
 | `-TEMP n` | taille de l'espace temporaire, en secteurs de 256 octets | 200 |
-| `-SERIE` | la session se déroule sur un terminal relié au port modem (paragraphe 4.10) | écran et clavier de l'Apple IIGS |
+| `-SERIE` | la session se déroule sur un terminal relié au port modem (paragraphe 4.10) ; LSE-IIGS seulement | écran et clavier de l'Apple IIGS |
 | `-TTY` | comme `-SERIE`, le terminal étant une télétype : les rubans passent par son lecteur et son perforateur (paragraphe 12.11) | le ruban est un fichier |
 
 Quelques précisions :
@@ -454,6 +499,8 @@ Quelques précisions :
 - **`-TEMP`.** Le nombre est un entier strictement positif.
 - **`-SERIE`.** Toute la session passe par le port modem : l'écran et le clavier de l'Apple IIGS ne servent plus. Si le port n'est pas disponible, LSE affiche `PORT SERIE INDISPONIBLE` et rend la main au shell.
 - **`-TTY`.** Comme `-SERIE` ; en plus, le ruban n'est plus un fichier : la lecture et la perforation se font au lecteur et au perforateur de la télétype. `-TTY` ne se combine donc pas avec `-RUBAN` (`OPTION INCORRECTE : -RUBAN`).
+
+> **Avec LSE-POSIX** les chemins s'écrivent à la façon du système, avec `/` : `-BIB ~/CLASSE/LSE`, `-RUBAN ~/rubans/PROGS`, `-UNITE /Volumes/CLE/LSE` (une clé USB qui joue le rôle de la disquette). `-SERIE` n'existe pas : la console est le terminal où l'on a lancé `lse` (`OPTION INCORRECTE : -SERIE`). `-TTY` garde son sens, sans port série : la télétype est le terminal où `lse` est lancé (paragraphe 12.11).
 
 Une option inconnue, une option à laquelle manque sa valeur, ou une valeur incorrecte arrête le lancement, sans ouvrir de session :
 
@@ -475,9 +522,11 @@ OPTION INCORRECTE : -ID 70000
 | `LSE -SERIE` | session sur un terminal relié au port modem |
 | `LSE -TTY` | session sur une télétype reliée au port modem, avec son lecteur et son perforateur de ruban |
 
+> **Avec LSE-POSIX** `lse` (profil LSE F4, bibliothèque `~/LSE`), `lse -LIBELLES`, `lse -MITRA15 -BIB ~/MITRA`, `lse -RUBAN ruban_CHARG`.
+
 ### 2.5 Quitter LSE
 
-La commande `AU REVOIR` (`AU` puis ‹X-OFF›) ferme la session et ramène au shell ORCA. Avant de quitter, pensez à ranger votre programme (`RANGER`, paragraphe 3.6) : le programme en mémoire, ses variables et les fichiers temporaires sont perdus à `AU REVOIR`.
+La commande `AU REVOIR` (`AU` puis ‹X-OFF›) ferme la session et ramène au shell ORCA (au shell du terminal avec LSE-POSIX). Avant de quitter, pensez à ranger votre programme (`RANGER`, paragraphe 3.6) : le programme en mémoire, ses variables et les fichiers temporaires sont perdus à `AU REVOIR`.
 
 ### 2.6 Si la bibliothèque est inaccessible
 
@@ -487,7 +536,7 @@ Si LSE ne peut ni ouvrir ni créer la bibliothèque (disquette protégée, chemi
 ERREUR F 102
 ```
 
-La session fonctionne quand même, mais toutes les commandes et instructions qui touchent aux fichiers répondent `ERREUR F 102`. Quittez, puis relancez avec une bibliothèque accessible (`-BIB`). Le chemin de `-BIB` ne doit pas dépasser 170 caractères.
+La session fonctionne quand même, mais toutes les commandes et instructions qui touchent aux fichiers répondent `ERREUR F 102`. Quittez, puis relancez avec une bibliothèque accessible (`-BIB`). Le chemin de `-BIB` ne doit pas dépasser 170 caractères (995 avec LSE-POSIX).
 
 ---
 
@@ -501,7 +550,7 @@ Lancez LSE depuis le shell (chapitre 2), puis :
 
 | Vous tapez | L'écran affiche |
 |---|---|
-| `LSE` ‹RETURN› | `LSE-IIGS 1.2`, `LSE F4`, puis `DATE HEURES MINUTES :` |
+| `LSE` ‹RETURN› | `LSE-IIGS 1.3`, `LSE F4`, puis `DATE HEURES MINUTES :` |
 | ‹RETURN› | `EN LIGNE....` |
 | `BO` ‹X-OFF› | `BONJOUR 06/11/26 14:30:05` et la bannière |
 
@@ -677,6 +726,8 @@ Pour une commande, une ligne de programme ou une ligne de machine de bureau, les
 
 > **Sous `-T1600` et `-MITRA15`** la touche DELETE est sans effet : ‹X-OFF› se frappe seulement par Ctrl-S.
 
+> **Avec LSE-POSIX** ‹X-OFF› se frappe par Ctrl-S. La touche d'effacement du clavier (⌫ sur un Mac, Retour arrière sur un PC) envoie le caractère DELETE : sous LSE F4, elle **termine donc la saisie** comme ‹X-OFF›, au lieu d'effacer, comme la touche RUB-OUT d'origine. Pour corriger en cours de frappe, employez `\` (paragraphe 4.3).
+
 ### 4.3 Corriger en cours de frappe : la barre oblique inverse
 
 Tant que la saisie n'est pas terminée, chaque `\` annule le caractère qui le précède. L'écran garde la trace de ce qui a été tapé, mais LSE reçoit le texte corrigé :
@@ -709,6 +760,8 @@ Le LSE note l'affectation par une flèche vers la gauche, `A←3`, et la puissan
 | `^` (Majuscule et 6) | `↑` | puissance |
 
 L'affichage est le même partout : lignes tapées, listages, résultats des programmes, y compris dans les chaînes. Dans les fichiers (rubans, fichiers texte), ces caractères restent `_` et `^`. Les touches flèches du clavier ne les remplacent pas.
+
+> **Avec LSE-POSIX** le terminal affiche lui aussi `←` et `↑`, à condition d'être réglé en UTF-8, ce qui est le réglage ordinaire.
 
 ### 4.6 Majuscules et minuscules
 
@@ -757,6 +810,8 @@ LSE émet un bip :
 | `←` | `_` | affectation |
 | `↑` | `^` | puissance |
 
+> **Avec LSE-POSIX** les touches sont les mêmes au clavier du Mac ou du PC : Ctrl-S, Entrée (RETURN), Échap (ESC), Ctrl-Q. S'y ajoutent Ctrl-C, sortie de secours, et la touche d'effacement, qui vaut DELETE (paragraphe 4.11).
+
 ### 4.10 Travailler depuis un terminal relié au port série
 
 Comme sur les installations d'origine, où chaque élève travaillait à un terminal relié à l'ordinateur, une session de LSE peut se dérouler sur un terminal relié au **port modem** de l'Apple IIGS. Le terminal peut être un autre ordinateur, par exemple un Mac avec son application Terminal, ou un émulateur de terminal.
@@ -793,13 +848,39 @@ screen -fn /dev/cu.usbserial-XXXX 9600,cs8,-ixon,-ixoff
 LSE -SERIE
 ```
 
-L'écran de l'Apple IIGS affiche `LSE-IIGS 1.2` et `LSE : SESSION SUR LE PORT SERIE`. Tout le reste se passe au terminal : la question de la date, `EN LIGNE....`, puis la session. Le clavier de l'Apple IIGS ne sert plus jusqu'à la fin de la session ; `AU REVOIR` rend la main au shell, sur l'écran de l'Apple IIGS. Les autres options (paragraphe 2.3) s'ajoutent comme d'habitude, par exemple `LSE -SERIE -T1600`.
+L'écran de l'Apple IIGS affiche `LSE-IIGS 1.3` et `LSE : SESSION SUR LE PORT SERIE`. Tout le reste se passe au terminal : la question de la date, `EN LIGNE....`, puis la session. Le clavier de l'Apple IIGS ne sert plus jusqu'à la fin de la session ; `AU REVOIR` rend la main au shell, sur l'écran de l'Apple IIGS. Les autres options (paragraphe 2.3) s'ajoutent comme d'habitude, par exemple `LSE -SERIE -T1600`.
 
 **Les touches au terminal.** Ce sont celles du paragraphe 4.9 : Ctrl-S pour ‹X-OFF›, Ctrl-Q pour ‹X-ON›, RETURN, ESC ; sous LSE F4, la touche DELETE du Mac termine aussi une saisie comme ‹X-OFF›, à condition qu'elle envoie le caractère DEL (c'est le réglage ordinaire de Terminal). Les flèches `←` et `↑` s'affichent comme le terminal affiche `_` et `^` : les terminaux de l'époque montraient des flèches, l'application Terminal montre `_` et `^`.
 
 **Interrompre.** ‹ESC› agit comme à l'écran (paragraphe 4.4). Pendant l'exécution d'un programme, LSE ne consulte le terminal que toutes les seize lignes exécutées : l'arrêt peut donc venir quelques lignes plus tard qu'à l'écran.
 
 **Une télétype.** Si le terminal est une télétype munie d'un lecteur et d'un perforateur de ruban, ou l'émulation d'une telle machine, lancez `LSE -TTY` : les rubans passent alors par la télétype (paragraphe 12.11).
+
+### 4.11 La console de LSE-POSIX
+
+Avec LSE-POSIX, la console est la fenêtre de terminal où l'on a lancé `lse`.
+
+**Le terminal.** Pendant la session, LSE prend le terminal en main : c'est lui qui affiche chaque caractère tapé, et les touches Ctrl-S et Ctrl-Q lui parviennent (‹X-OFF› et ‹X-ON›), au lieu de figer et de relancer l'affichage comme d'habitude. À la sortie, par `AU REVOIR`, le terminal retrouve son état ordinaire. Le Caps Lock reste conseillé (paragraphe 4.6). La touche ‹ESC› agit comme à l'écran de l'Apple IIGS (paragraphe 4.4).
+
+**Les touches propres à LSE-POSIX.**
+
+| Touche | Effet |
+|---|---|
+| effacement (⌫, Retour arrière) | DELETE : termine la saisie comme ‹X-OFF› sous LSE F4, sans effet sous `-T1600` et `-MITRA15` (paragraphe 4.2) |
+| Ctrl-C | sortie de secours : LSE s'arrête aussitôt et rend le terminal ; le programme en mémoire et les fichiers temporaires sont perdus |
+| Ctrl-Z | sans effet : on ne met pas LSE en arrière-plan |
+
+Un caractère accentué tapé au clavier est ignoré : le LSE n'en connaît pas.
+
+**Faire lire une session dans un fichier.** Si l'entrée de `lse` n'est pas un terminal, mais un fichier ou un autre programme, LSE lit chaque ligne comme une saisie terminée par ‹RETURN›, sans en renvoyer l'écho, et ferme la session (`AU REVOIR`) à la fin du fichier. Sous LSE F4, la première ligne répond à la question de la date ; une ligne vide la laisse à l'horloge de l'ordinateur. Par exemple :
+
+```text
+lse -LIBELLES < essai.txt > resultat.txt
+```
+
+Ce mode sert à rejouer une session à l'identique, ou à faire passer une série d'exercices.
+
+**L'espace disque.** `UTILISATION DISQUE` et `IDENTIFICATION` comptent la place libre sur le disque de l'ordinateur ; quand l'entrée n'est pas un terminal, ce compte n'est pas fait.
 
 ---
 
@@ -2539,6 +2620,8 @@ LSE -RUBAN :DISQUETTE:PROGS
 
 Le fichier est un fichier texte ProDOS ordinaire (type TXT) : les lignes y sont séparées par le caractère de code 13 (CR). On peut le lire avec la commande `TYPE` du shell, l'ouvrir avec l'éditeur d'ORCA (`EDIT`), le copier ou le renommer.
 
+> **Avec LSE-POSIX** le ruban est le fichier `~/LSE/RUBAN`, ou celui de `-RUBAN`. Ses lignes sont séparées par CR, comme sur l'Apple IIGS, pour qu'un ruban serve aux deux ; pour le lire dans le terminal : `tr '\r' '\n' < ~/LSE/RUBAN`.
+
 ### 12.3 Perforer un programme : PERFORER
 
 ```text
@@ -2729,6 +2812,8 @@ Un émulateur qui ne connaît pas ces ordres lit le ruban d'un bout à l'autre d
 **Perforer.** `PERFORER A PARTIR DE 1` met le perforateur en marche, perfore une bande vierge, puis chaque ligne, une bande vierge, et arrête le perforateur. La télétype imprime ce qu'elle perfore : le listage n'apparaît qu'une fois. ‹ESC› interrompt la perforation, qui se termine tout de même par la bande vierge. Chaque ligne est perforée sous la forme ‹CR› ‹LF› texte ‹X-OFF›, comme sur les rubans de l'époque.
 
 **Un programme qui perfore.** Sous `-TTY`, `EQC(18)` et `EQC(20)` (paragraphe 12.8) commandent directement le perforateur de la télétype, qui perfore tout ce qu'elle imprime, y compris ce que l'on tape. LSE ne l'arrête pas au retour au moniteur : pensez à finir par `EQC(20)`.
+
+> **Avec LSE-POSIX** `lse -TTY` se lance sur le terminal de la télétype, ou de son émulation : il n'y a pas de port série à régler.
 
 ---
 
@@ -2955,6 +3040,7 @@ Les codes F 13, F 17 et F 25 de la liste d'origine ne sont jamais produits par L
 |---|---|
 | `OPTION INCORRECTE : option valeur` | option inconnue, sans valeur, ou valeur incorrecte (paragraphe 2.3) ; LSE rend la main au shell |
 | `ERREUR F 102` | la bibliothèque est inaccessible (paragraphe 2.6) |
+| `OPTION INCORRECTE : -SERIE` | LSE-POSIX : l'option n'existe pas, la console est le terminal (paragraphe 2.3) |
 | `Stack overflow` ou un autre message en anglais, suivi du retour au shell | erreur grave signalée par le système ; le programme en mémoire est perdu |
 
 ---
@@ -3318,9 +3404,11 @@ Sous MITRA 15, `EQC` accepte les codes 128 à 255. Écrits à l'écran, ils sont
 | Taille d'un fichier-données | 65 535 secteurs de 256 octets |
 | Espace temporaire | 200 secteurs par défaut (`-TEMP`) |
 | Identifications | numéros 0 à 65 499 ; 0, 1 et au plus 9 autres |
-| Chemin de la bibliothèque (`-BIB`) | 170 caractères |
+| Chemin de la bibliothèque (`-BIB`) | 170 caractères (995 avec LSE-POSIX) |
 | Consoles | une seule, la console 1 |
 | Profondeur des appels de procédures, nombre de variables | limités par la mémoire (`ERREUR (EX.) 03`) |
+
+Les limites sont les mêmes avec LSE-POSIX, sauf la longueur du chemin de la bibliothèque : un programme écrit sur l'un se rappelle et s'exécute sur l'autre.
 
 ---
 
@@ -3336,6 +3424,7 @@ Sous MITRA 15, `EQC` accepte les codes 128 à 255. Écrits à l'écran, ils sont
 | ‹X-ON› | Ctrl-Q sur une ligne vide : lecture du ruban (LSE F4, T1600) |
 | `\` | annule le caractère précédent |
 | `_` `^` | `←` (affectation), `↑` (puissance) |
+| Ctrl-C | LSE-POSIX : sortie de secours |
 
 ### Commandes (deux lettres)
 
@@ -3754,6 +3843,19 @@ TERMINE EN LIGNE 140
 ---
 
 ## Annexe I. Questions fréquentes et dépannage
+
+**Avec LSE-POSIX, la touche d'effacement termine ma ligne au lieu d'effacer.**
+C'est la touche RUB-OUT du T1600 de Victor Duruy, que reproduit le profil LSE F4 (paragraphe 4.2). Corrigez avec `\`, ou lancez `lse -T1600` ou `lse -MITRA15`, où elle est sans effet.
+
+**Avec LSE-POSIX, où sont mes programmes ?**
+Dans `~/LSE/PROGRAMMES`, sauf si vous avez donné `-BIB` (paragraphe 1.9).
+
+**Avec LSE-POSIX, les flèches s'affichent comme des caractères étranges.**
+Le terminal n'est pas réglé en UTF-8 : choisissez ce codage dans ses réglages.
+
+**Avec LSE-POSIX, un programme ne s'arrête plus.**
+Frappez ‹ESC›. En dernier recours, Ctrl-C arrête LSE et rend le terminal.
+
 
 **`LSE -SERIE` répond `PORT SERIE INDISPONIBLE`.**
 LSE ne trouve pas le port modem. Au tableau de bord, le slot 2 doit être sur *Modem Port*, et AppleTalk ne doit pas l'occuper (paragraphe 4.10).
