@@ -14,7 +14,7 @@ Toutes les commandes se lancent depuis ce répertoire :
 
 Toute compilation dépend de tous les en-têtes du dépôt et du témoin `profil.temoin`, réécrit seulement quand `PROFIL` change (Construction IMP-0140, complément du 2026-10-30) : modifier un en-tête ou changer de profil recompile ce qu'il faut, sans `make clean`.
 
-Produits de la construction, tous dans ce répertoire : fichiers objets (`*.root`, `*.a`), témoin du profil (`profil.temoin`), exécutable `LSE`, rubans `ruban_CHARG` et `ruban_PERFO`, images `LSE.po` (distribution : `LSE`, `CHARG`, `PERFO`) et `ESSAIS.po` (sondes), exécutables de test dans `tests/` (Construction IMP-0241). L'image `DURUY.po` (programmes de Victor Duruy, rubans de données `PRONO`, `FICH`, `FICH2`) se construit à part, par `scripts/creer_image_duruy.sh`, `LSE` étant à jour.
+Produits de la construction, tous dans ce répertoire : fichiers objets (`*.root`, `*.a`), témoin du profil (`profil.temoin`), exécutable `LSE`, rubans `ruban_CHARG`, `ruban_PERFO` et `ruban_PERF` (programmes LSE de la sonde PERF, `tests/plateforme/perf/README.md`), images `LSE.po` (distribution : `LSE`, `CHARG`, `PERFO`) et `ESSAIS.po` (sondes et ruban `PERF.RUBAN`), exécutables de test dans `tests/` (Construction IMP-0241). L'image `DURUY.po` (programmes de Victor Duruy, rubans de données `PRONO`, `FICH`, `FICH2`) se construit à part, par `scripts/creer_image_duruy.sh`, `LSE` étant à jour.
 
 Une suite renvoie son nombre d'échecs comme code de sortie (`tests/commun/verif.h`). Les bouchons se trouvent dans `tests/bouchons/` et ne sont jamais liés dans `LSE`.
 

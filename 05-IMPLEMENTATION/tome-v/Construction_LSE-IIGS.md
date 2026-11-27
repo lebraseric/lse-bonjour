@@ -233,11 +233,13 @@ endif
 # Sondes portées par l'image d'essai ESSAIS.po ; PERF ne mesure que le profil
 # cible, et n'est pas construite dans le profil dev. NOMBRES est la suite
 # composants_nombres, à passer sur cible : sous Golden Gate, le format étendu
-# de SANE n'a que 53 bits (audit du code, AP-04).
+# de SANE n'a que 53 bits (audit du code, AP-04). PERF.RUBAN : ruban des
+# programmes LSE de PERF (ruban_PERF), de type TXT.
 SONDES_IMAGE := $(TESTS_BIN)/sonde_console:SONDE:EXE $(TESTS_BIN)/sonde_fichiers:SONDEF:EXE \
-                $(TESTS_BIN)/sonde_erreur:SONDEE:EXE $(TESTS_BIN)/sonde_serie:SONDES:EXE
+                $(TESTS_BIN)/sonde_erreur:SONDEE:EXE $(TESTS_BIN)/sonde_serie:SONDES:EXE \
+                ruban_PERF:PERF.RUBAN:TXT
 SONDES_DEP   := $(TESTS_BIN)/sonde_console $(TESTS_BIN)/sonde_fichiers $(TESTS_BIN)/sonde_erreur \
-                $(TESTS_BIN)/sonde_serie
+                $(TESTS_BIN)/sonde_serie ruban_PERF
 ifneq ($(PROFIL),dev)
 SONDES_IMAGE += $(TESTS_BIN)/sonde_performance:PERF:EXE $(TESTS_BIN)/composants_nombres:NOMBRES:EXE
 SONDES_DEP   += $(TESTS_BIN)/sonde_performance $(TESTS_BIN)/composants_nombres
@@ -353,6 +355,15 @@ ruban_%: $(RECONST)/%.lse ../scripts/creer_ruban_programme.sh
 $(IMAGE): $(PROGRAMME) $(RUBANS) ../scripts/creer_image.sh
 	../scripts/creer_image.sh $(IMAGE) $(VOLUME) $(PROGRAMME):LSE:EXE \
 	    ruban_CHARG:CHARG:TXT ruban_PERFO:PERFO:TXT
+
+# Ruban PERF : programmes LSE des boucles et des fichiers de la sonde PERF,
+# instrumentés par TEM, sources dans tests/plateforme/perf/ ; lu une fois, il
+# range PERFA, PERFB, PERFD, PERFE, PERF0, PERFF et PERFG dans la bibliothèque.
+PERFSRC   := ../tests/plateforme/perf
+PERFPROGS := PERFA PERFB PERFD PERFE PERF0 PERFF PERFG
+
+ruban_PERF: $(addprefix $(PERFSRC)/,$(addsuffix .lse,$(PERFPROGS))) ../scripts/creer_ruban_programme.sh
+	../scripts/creer_ruban_programme.sh $(foreach p,$(PERFPROGS),$(PERFSRC)/$(p).lse $(p)) $@
 
 $(ESSAIS): $(SONDES_DEP) ../scripts/creer_image.sh
 	../scripts/creer_image.sh $(ESSAIS) ESSAIS $(SONDES_IMAGE)
@@ -573,7 +584,7 @@ tests: $(addprefix $(TESTS_BIN)/,$(SUITES))
 	test $$echecs -eq 0
 
 clean:
-	rm -f *.root *.a *.sym $(PROGRAMME) $(IMAGE) $(ESSAIS) $(RUBANS) $(TEMOIN)
+	rm -f *.root *.a *.sym $(PROGRAMME) $(IMAGE) $(ESSAIS) $(RUBANS) ruban_PERF $(TEMOIN)
 	rm -rf $(TESTS_BIN)
 ```
 
@@ -621,8 +632,8 @@ clean:
 - Statut : retenu (Éric, 2026-10-24, option b).
 - Complément du 2026-11-06 (choix d'Éric, rédaction du manuel de l'utilisateur, version 1.0) : `LSE.po` devient l'image de distribution, et les sondes passent sur une image d'essai.
   - **`LSE.po`** (volume `/LSE/`) porte `LSE`, de type `EXE`, et les rubans `CHARG` et `PERFO`, de type `TXT`. Ces deux programmes font partie de la distribution. Chaque ruban est produit par `scripts/creer_ruban_programme.sh` à partir de `02-HISTORIQUE/Reconstitution-PERFO-CHARG/CHARG.lse` et `PERFO.lse` : lignes terminées par CR (Bibliothécaire et fichiers IMP-0262), puis `RA⊗nom⊗EF⊗*⊗`, ⊗ notant X-OFF et deux nuls. Lu une fois (`LSE -RUBAN :LSE:CHARG`, `BO`, X-ON, `AU`), le ruban range le programme dans la bibliothèque. Sous `-T1600` et `-MITRA15`, la session doit s'ouvrir sous une identification qui a l'attribut `P` (`-ID 1`).
-  - **`ESSAIS.po`** (volume `/ESSAIS/`) porte les sondes `SONDE`, `SONDEF`, `SONDEE` et, dans le profil `cible`, `PERF` et `NOMBRES`. Le manuel de l'utilisateur ne les décrit pas.
-  - `make` (`all`) et `make image` produisent les deux images ; `make clean` les efface, avec les rubans intermédiaires `ruban_CHARG` et `ruban_PERFO`.
+  - **`ESSAIS.po`** (volume `/ESSAIS/`) porte les sondes `SONDE`, `SONDEF`, `SONDEE`, `SONDES` et, dans le profil `cible`, `PERF` et `NOMBRES`, ainsi que le ruban `PERF.RUBAN`, de type `TXT` (`ruban_PERF`). Ce ruban réunit les programmes LSE des mesures de `PERF` (`PERFA` à `PERFG`, sources dans `tests/plateforme/perf/`), qui se chronomètrent par `TEM()`. Il est produit par le même script, appelé avec plusieurs couples source-nom. Le manuel de l'utilisateur ne les décrit pas.
+  - `make` (`all`) et `make image` produisent les deux images ; `make clean` les efface, avec les rubans intermédiaires `ruban_CHARG`, `ruban_PERFO` et `ruban_PERF`.
   - **`PERFO.po` est supprimée**, avec `scripts/creer_image_perfo.sh`. Les rubans de données `PRONO`, `FICH` et `FICH2`, perforés par `PERFO` et vérifiés par `02-HISTORIQUE/Reconstitution-PERFO-CHARG/essais/verifier.py`, passent sur `DURUY.po` (`scripts/creer_image_duruy.sh`, qui demande `build/LSE` à jour). Ils appellent `CHARG`, qui doit avoir été rangé auparavant depuis `LSE.po`.
   - Essai sous Golden Gate, le 2026-11-06 : les rubans `CHARG` et `PERFO` de `LSE.po`, lus dans une bibliothèque vierge, rangent les deux programmes (`TABLE DES FICHIERS`, `APPELER PERFO`, `LISTER`).
 

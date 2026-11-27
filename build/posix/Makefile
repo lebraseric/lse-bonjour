@@ -28,7 +28,16 @@ NOYAU   := analyseur bibliotheque codage compilateur contexte_exec decompilateur
 
 .PHONY: all noyau tests clean confrontation
 
-all: lse tests
+all: lse ruban_PERF tests
+
+# Ruban PERF : programmes LSE des boucles et des fichiers de la sonde PERF,
+# instrumentés par TEM (sources dans tests/plateforme/perf/). Lecture :
+# « lse -RUBAN ruban_PERF », BO, X-ON (Ctrl-Q), AU.
+PERFSRC   := $(TST)/plateforme/perf
+PERFPROGS := PERFA PERFB PERFD PERFE PERF0 PERFF PERFG
+
+ruban_PERF: $(addprefix $(PERFSRC)/,$(addsuffix .lse,$(PERFPROGS))) $(RACINE)/scripts/creer_ruban_programme.sh
+	$(RACINE)/scripts/creer_ruban_programme.sh $(foreach p,$(PERFPROGS),$(PERFSRC)/$(p).lse $(p)) $@
 
 # Le programme LSE-POSIX (IMP-0286, étape 4) : noyau et plateforme POSIX.
 PLATEFORME := console_posix fichiers_posix horloge_posix memoire_posix main
@@ -160,4 +169,4 @@ tests: $(addprefix $(SUITES_BIN)/,$(SUITES)) | essais
 	test $$echecs -eq 0
 
 clean:
-	rm -rf $(OBJ) $(SUITES_BIN) essais
+	rm -rf $(OBJ) $(SUITES_BIN) essais ruban_PERF
